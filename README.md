@@ -21,8 +21,8 @@ A self-hosted, zero-dependency Python 3 server emulator, objective-playing AI fl
   - **36 Live-Tunable Knobs:** Ship stats, weapon damage/cadence/overheat, AI fleet size & skill, mega-cannon damage, respawn timers, asteroids, room player caps, and account/shop progression.
   - **Pocket Fleet Orange M3 Theme:** Light/Dark mode, responsive desktop nav rail & mobile bottom navigation bar, optional `PF_ADMIN_TOKEN` bearer auth.
 - **Pocket Fleet Manager 64-bit Android App (`launcher/`):**
-  - ReVanced/Morphe-style portrait Material You (M3) manager app in **Pocket Fleet Orange** with 4 bottom-nav tabs (**Dashboard**, **Patcher**, **Servers**, **Settings**) — contains **zero** Pocket Fleet assets.
-  - Users select their own `pocket-fleet1-5-7.apk` once on-device, configure patches (`120 / 60 / 23 FPS`, Instant Match Entry, Benchmark Arena), manage & ping servers, and tap **Patch & Launch** (patches locally with a live log and rotates automatically into 64-bit landscape gameplay).
+  - Single-screen portrait Material You (M3) manager app in **Pocket Fleet Orange** — contains **zero** Pocket Fleet assets.
+  - Users select their own `pocket-fleet1-5-7.apk` once on-device, enter & ping their server URL, pick `120 / 60 / 23 FPS` + patch toggles, and tap **Patch & Launch** (patches locally with a live log and rotates automatically into 64-bit landscape gameplay).
 - **Native 64-bit Standalone APK Patcher (`build64/`):**
   - Optional PC build pipeline using 100% clean-room pure-AS3 ANE stubs (`prepare_stubs.py`) and `patch_swf_url.py` if you prefer baking a standalone single-server APK.
 
@@ -134,8 +134,8 @@ Mobile users don't need a PC or APK rebuilds to patch, switch servers, or change
    Outputs `PocketFleetManager-arm64.apk` (`arm64-v8a`, Android 15 `targetSdkVersion=35`).
 2. **On your Android phone:**
    - Install `PocketFleetManager-arm64.apk`.
-   - On **Dashboard** (or **Patcher**), tap **Select Stock APK** and pick your own legally obtained `pocket-fleet1-5-7.apk` (extracted & cached locally on-device once — nothing is uploaded).
-   - Open **Servers** to add and **Ping** your server URL (e.g. `http://192.168.1.50:8480`), toggle patches in **Patcher**, and tap **PATCH & LAUNCH**.
+   - Tap **Select `pocket-fleet1-5-7.apk`** once (extracted & cached locally on-device — nothing is uploaded).
+   - Enter & **Ping** your server URL (e.g. `http://192.168.1.50:8480`), pick your FPS & patch toggles, and tap **PATCH & LAUNCH**.
 
 ### Optional: Standalone Single-Server APK (`build64/`)
 
