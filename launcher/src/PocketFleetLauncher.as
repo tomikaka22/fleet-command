@@ -1,6 +1,7 @@
 package {
     import flash.desktop.NativeApplication;
     import flash.desktop.SystemIdleMode;
+    import flash.display.Bitmap;
     import flash.display.Loader;
     import flash.display.MovieClip;
     import flash.display.Sprite;
@@ -32,6 +33,9 @@ package {
 
     [SWF(width="800", height="480", backgroundColor="#13100d", frameRate="60")]
     public class PocketFleetLauncher extends MovieClip {
+        [Embed(source="../build/app/icons/icon96.png")]
+        private static const LogoIconClass:Class;
+
         private static const CACHE_FILENAME:String = "stock_pocketfleet.swf";
         private static const PREFS_NAME:String = "pf_launcher_v1";
         private static const GAME_SO_NAME:String = "pfleet_data";
@@ -198,11 +202,21 @@ package {
             uiRoot.addChild(app);
 
             // ===== HEADER =====
-            var logo:Sprite = drawRoundRect(42, 42, 13, M3Theme.PRIMARY_CONTAINER);
-            logo.x = 20;
-            logo.y = 16;
-            logo.addChild(makeLabel("PF", 17, M3Theme.ON_PRIMARY_CONTAINER, true, 42, TextFormatAlign.CENTER, 0, 10));
-            app.addChild(logo);
+            var logoBmp:Bitmap = new LogoIconClass() as Bitmap;
+            if (logoBmp) {
+                logoBmp.smoothing = true;
+                logoBmp.width = 44;
+                logoBmp.height = 44;
+                logoBmp.x = 20;
+                logoBmp.y = 15;
+                app.addChild(logoBmp);
+            } else {
+                var logo:Sprite = drawRoundRect(42, 42, 13, M3Theme.PRIMARY_CONTAINER);
+                logo.x = 20;
+                logo.y = 16;
+                logo.addChild(makeLabel("PF", 17, M3Theme.ON_PRIMARY_CONTAINER, true, 42, TextFormatAlign.CENTER, 0, 10));
+                app.addChild(logo);
+            }
 
             app.addChild(makeLabel("Pocket Fleet Launcher", 20, M3Theme.ON_SURFACE, true, 310, TextFormatAlign.LEFT, 74, 15));
             app.addChild(makeLabel("v1.0.0  ·  64-bit arm64-v8a  ·  AGPL-3.0", 11, M3Theme.ON_SURFACE_VARIANT, false, 310, TextFormatAlign.LEFT, 74, 42));

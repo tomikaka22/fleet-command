@@ -190,7 +190,7 @@ def default_presets() -> dict[str, BalancePreset]:
         "classic_2012": BalancePreset(
             id="classic_2012",
             name="2012 Classic",
-            description="Authentic 2012 1.0x ship & weapon balance with classic 8-bot fleets and all gear unlocked.",
+            description="Authentic 2012 1.0x stats, native client Drone/Aerie bots (0 fake players), 12p rooms, no primary overheat.",
             tag="[2012 Classic]",
             badge_color="amber",
             template="single_room",

@@ -128,10 +128,15 @@ class BalanceConfig:
     def preset(cls, mode: str) -> "BalanceConfig":
         m = mode.strip().lower()
         if m == "archival":
+            # Authentic 2012 Pocket Fleet 1.5.7 values extracted from original SWF defaults:
+            # - Zero server-side fake players (client natively spawns 2012 Drone / Aerie bots)
+            # - 12-player rooms (8 in beginner), 1.0x ship/weapon stats, no primary overheat lockout
+            # - 20 shockwave push, 5 cluster projectiles, 5 asteroids, 4 KP orb prize, 5010 mega-cannon
+            # - All gear & expansions auto-unlocked by default (toggleable in WebUI)
             return cls(
                 mode="archival",
-                room_player_limit=16,
-                beginner_player_limit=12,
+                room_player_limit=12,
+                beginner_player_limit=8,
                 beginner_rank_limit=999,
                 ri_delay_ms=35,
                 ship_hp_mult=1.0,
@@ -144,19 +149,19 @@ class BalanceConfig:
                 weapon_speed_mult=1.0,
                 weapon_energy_mult=1.0,
                 weapon_firerate_mult=1.0,
-                weapon1_cooldown_ms=4500,
-                weapon1_overheat_ms=1800,
-                shockwave_push=12,
-                cluster_count=4,
-                bot_count=8,
-                bot_skill=0.60,
-                bot_damage_mult=0.55,
-                bot_objectives=True,
-                bot_pickup_drop_chance=0.60,
+                weapon1_cooldown_ms=0,
+                weapon1_overheat_ms=0,
+                shockwave_push=20,
+                cluster_count=5,
+                bot_count=0,
+                bot_skill=0.50,
+                bot_damage_mult=0.50,
+                bot_objectives=False,
+                bot_pickup_drop_chance=0.50,
                 respawn_sec=4,
-                asteroid_count=6,
+                asteroid_count=5,
                 mothership_mega_weapon_damage=5010,
-                capture_the_orb_kp_prize=5,
+                capture_the_orb_kp_prize=4,
                 match_won_kp_mult=1.0,
                 ghost_missile_lock=False,
                 class_selection_rank=0,

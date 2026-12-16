@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="launcher/assets/logo.png" width="112" alt="Pocket Fleet Launcher Logo" />
+</p>
+
 # Pocket Fleet 1.5.7 — Private Server Emulator & 64-bit Pocket Fleet Launcher
 
 A self-hosted, zero-dependency Python 3 server emulator, objective-playing AI fleet engine, Material You (M3) Admin WebUI, and clean-room 64-bit (`arm64-v8a`, Android 15+) **Pocket Fleet Launcher** app to preserve and play the classic 2012 multiplayer space shooter **Pocket Fleet (v1.5.7)**.
@@ -17,7 +21,7 @@ A self-hosted, zero-dependency Python 3 server emulator, objective-playing AI fl
   - Swept segment projectile hit detection and authentic `5010` mega-cannon Capture the Orb damage.
 - **Material You (M3) Admin WebUI (`http://<host>:8480/admin`):**
   - **Multi-Server Manager:** Spin up, stop, restart, delete, and promote Quick Select TCP match servers live.
-  - **Addable & Editable Balance Presets (`data/presets.json`):** Ships with **Custom Balance** (`3x` ship HP, `1.25x` speed, `1.12x` turn & weapon damage, `13` bots, all unlocked) and **2012 Classic** (`1.0x` authentic 2012 stats, `8` bots, all unlocked). Create, edit, clone, or delete custom presets with live **Now → Preset** diff previews.
+  - **Addable & Editable Balance Presets (`data/presets.json`):** Ships with **Custom Balance** (`3x` ship HP, `1.25x` speed, `1.12x` turn & weapon damage, `13` bots, all unlocked) and **2012 Classic** (authentic 2012 `1.0x` stats, native client-side Drone/Aerie bots with `0` fake scoreboard players, `12`-player rooms, no primary overheat, `20` shockwave push, `5` clusters, `5` asteroids, all unlocked). Create, edit, clone, or delete custom presets with live **Now → Preset** diff previews.
   - **36 Live-Tunable Knobs:** Ship stats, weapon damage/cadence/overheat, AI fleet size & skill, mega-cannon damage, respawn timers, asteroids, room player caps, and account/shop progression.
   - **Pocket Fleet Orange M3 Theme:** Light/Dark mode, responsive desktop nav rail & mobile bottom navigation bar, optional `PF_ADMIN_TOKEN` bearer auth.
 - **Pocket Fleet Launcher 64-bit Android App (`launcher/`):**
