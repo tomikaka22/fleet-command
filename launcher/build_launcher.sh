@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the clean-room 64-bit Material You Pocket Fleet Manager APK (arm64-v8a).
+# Build the clean-room 64-bit Material You Pocket Fleet Launcher APK (arm64-v8a).
 # Contains ZERO copyrighted Pocket Fleet assets — users select their own APK on-device.
 set -euo pipefail
 
@@ -7,7 +7,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TOOLS="$ROOT/tools"
 LAUNCHER="$ROOT/launcher"
 WORK="$LAUNCHER/build"
-OUT_APK="${1:-$ROOT/PocketFleetManager-arm64.apk}"
+OUT_APK="${1:-$ROOT/PocketFleetLauncher-arm64.apk}"
 
 export JAVA_HOME="${JAVA_HOME:-$TOOLS/jdk17}"
 export ANDROID_HOME="${ANDROID_HOME:-$TOOLS/android-sdk}"
@@ -96,25 +96,25 @@ open('$FP_TMP/extension.xml', 'w').write(txt)
 echo "=== 3. Generating original Pocket Fleet Orange M3 icons ==="
 python3 "$LAUNCHER/generate_icons.py" "$WORK/app/icons"
 
-echo "=== 4. Compiling PocketFleetManager.swf ==="
+echo "=== 4. Compiling PocketFleetLauncher.swf ==="
 "$MXMLC" \
   -source-path "$LAUNCHER/src" \
   -external-library-path+="$FP_TMP/filepicker.swc" \
   -swf-version 27 \
-  -output "$WORK/app/PocketFleetManager.swf" \
+  -output "$WORK/app/PocketFleetLauncher.swf" \
   "$LAUNCHER/src/PocketFleetLauncher.as"
 
 echo "=== 5. Writing application.xml ==="
 cat > "$WORK/app/application.xml" <<EOF
 <?xml version="1.0" encoding="UTF-8" standalone="no" ?>
 <application xmlns="http://ns.adobe.com/air/application/${AIR_VER}">
-  <id>org.pocketfleet.manager64</id>
+  <id>org.pocketfleet.launcher64</id>
   <versionNumber>1.0.0</versionNumber>
   <versionLabel>1.0.0-arm64</versionLabel>
-  <filename>Pocket Fleet Manager</filename>
-  <name>Pocket Fleet Manager</name>
+  <filename>Pocket Fleet Launcher</filename>
+  <name>Pocket Fleet Launcher</name>
   <initialWindow>
-    <content>PocketFleetManager.swf</content>
+    <content>PocketFleetLauncher.swf</content>
     <systemChrome>standard</systemChrome>
     <transparent>false</transparent>
     <visible>true</visible>
@@ -165,7 +165,7 @@ if [ ! -f "$CERT" ]; then
   python3 -c "import sys; sys.path.insert(0, '$ROOT/build64'); from prepare_stubs import ensure_keystore; ensure_keystore('$CERT')"
 fi
 
-echo "=== 6. Packaging 64-bit arm64-v8a Manager APK -> $OUT_APK ==="
+echo "=== 6. Packaging 64-bit arm64-v8a Launcher APK -> $OUT_APK ==="
 rm -f "$OUT_APK"
 mkdir -p "$TOOLS/android-home" "$TOOLS/gradle-home"
 ANDROID_USER_HOME="$TOOLS/android-home" \
@@ -177,8 +177,8 @@ GRADLE_USER_HOME="$TOOLS/gradle-home" \
   "$OUT_APK" \
   "$WORK/app/application.xml" \
   -platformsdk "$ANDROID_HOME" \
-  -C "$WORK/app" PocketFleetManager.swf icons \
+  -C "$WORK/app" PocketFleetLauncher.swf icons \
   -extdir "$WORK/anes"
 
-echo "=== Built clean-room 64-bit Pocket Fleet Manager APK ==="
+echo "=== Built clean-room 64-bit Pocket Fleet Launcher APK ==="
 ls -lh "$OUT_APK"

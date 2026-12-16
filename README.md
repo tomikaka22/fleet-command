@@ -1,6 +1,6 @@
-# Pocket Fleet 1.5.7 — Private Server Emulator & 64-bit Pocket Fleet Manager
+# Pocket Fleet 1.5.7 — Private Server Emulator & 64-bit Pocket Fleet Launcher
 
-A self-hosted, zero-dependency Python 3 server emulator, objective-playing AI fleet engine, Material You (M3) Admin WebUI, and clean-room 64-bit (`arm64-v8a`, Android 15+) **Pocket Fleet Manager** app to preserve and play the classic 2012 multiplayer space shooter **Pocket Fleet (v1.5.7)**.
+A self-hosted, zero-dependency Python 3 server emulator, objective-playing AI fleet engine, Material You (M3) Admin WebUI, and clean-room 64-bit (`arm64-v8a`, Android 15+) **Pocket Fleet Launcher** app to preserve and play the classic 2012 multiplayer space shooter **Pocket Fleet (v1.5.7)**.
 
 > **Legal & Non-Affiliation Notice:** This is an independent, non-commercial community preservation and interoperability project licensed under **GNU AGPL-3.0**. It is **not affiliated with, endorsed by, or connected to** Overdose Caffeine, Adobe, or HARMAN. This repository contains **zero** copyrighted APKs, SWFs, artwork, audio, or third-party SDK binaries. Users must supply their own legally obtained `pocket-fleet1-5-7.apk`.
 
@@ -20,9 +20,9 @@ A self-hosted, zero-dependency Python 3 server emulator, objective-playing AI fl
   - **Addable & Editable Balance Presets (`data/presets.json`):** Ships with **Custom Balance** (`3x` ship HP, `1.25x` speed, `1.12x` turn & weapon damage, `13` bots, all unlocked) and **2012 Classic** (`1.0x` authentic 2012 stats, `8` bots, all unlocked). Create, edit, clone, or delete custom presets with live **Now → Preset** diff previews.
   - **36 Live-Tunable Knobs:** Ship stats, weapon damage/cadence/overheat, AI fleet size & skill, mega-cannon damage, respawn timers, asteroids, room player caps, and account/shop progression.
   - **Pocket Fleet Orange M3 Theme:** Light/Dark mode, responsive desktop nav rail & mobile bottom navigation bar, optional `PF_ADMIN_TOKEN` bearer auth.
-- **Pocket Fleet Manager 64-bit Android App (`launcher/`):**
-  - Single-screen portrait Material You (M3) manager app in **Pocket Fleet Orange** — contains **zero** Pocket Fleet assets.
-  - Users select their own `pocket-fleet1-5-7.apk` once on-device, enter & ping their server URL, pick `120 / 60 / 23 FPS` + patch toggles, and tap **Patch & Launch** (patches locally with a live log and rotates automatically into 64-bit landscape gameplay).
+- **Pocket Fleet Launcher 64-bit Android App (`launcher/`):**
+  - Single-screen portrait Material You (M3) launcher app in **Pocket Fleet Orange** — contains **zero** Pocket Fleet assets.
+  - Users select their own `pocket-fleet1-5-7.apk` once on-device, enter & ping server URLs (automatically remembered as quick chips), toggle `120 / 60 / 23 FPS`, **Joystick Controls by Default**, **Skip 9s Match Countdown**, and **Benchmark Arena**, and tap **LAUNCH POCKET FLEET** (patches locally in memory and rotates into 64-bit landscape gameplay).
 - **Native 64-bit Standalone APK Patcher (`build64/`):**
   - Optional PC build pipeline using 100% clean-room pure-AS3 ANE stubs (`prepare_stubs.py`) and `patch_swf_url.py` if you prefer baking a standalone single-server APK.
 
@@ -123,19 +123,19 @@ python3 server/pf_server.py
 
 ---
 
-## Mobile Client — Pocket Fleet Manager (`launcher/`)
+## Mobile Client — Pocket Fleet Launcher (`launcher/`)
 
 Mobile users don't need a PC or APK rebuilds to patch, switch servers, or change FPS:
 
-1. **Build the clean-room 64-bit Manager APK** (or attach it to your GitHub Release — it contains **zero** Pocket Fleet game files):
+1. **Build the clean-room 64-bit Launcher APK** (or attach it to your GitHub Release — it contains **zero** Pocket Fleet game files):
    ```bash
    ./launcher/build_launcher.sh
    ```
-   Outputs `PocketFleetManager-arm64.apk` (`arm64-v8a`, Android 15 `targetSdkVersion=35`).
+   Outputs `PocketFleetLauncher-arm64.apk` (`arm64-v8a`, Android 15 `targetSdkVersion=35`).
 2. **On your Android phone:**
-   - Install `PocketFleetManager-arm64.apk`.
+   - Install `PocketFleetLauncher-arm64.apk`.
    - Tap **Select `pocket-fleet1-5-7.apk`** once (extracted & cached locally on-device — nothing is uploaded).
-   - Enter & **Ping** your server URL (e.g. `http://192.168.1.50:8480`), pick your FPS & patch toggles, and tap **PATCH & LAUNCH**.
+   - Enter & **Ping** your server URL (automatically remembered as quick chips), choose FPS / Joystick default / patch options, and tap **LAUNCH POCKET FLEET**.
 
 ### Optional: Standalone Single-Server APK (`build64/`)
 
@@ -178,10 +178,11 @@ python3 -m unittest discover -s tests -v
 │   ├── admin_ui.py               # Self-contained Material You (M3) Admin WebUI
 │   ├── Containerfile             # Standalone server-context Containerfile
 │   └── quadlet/                  # Quadlet unit mirror
-├── launcher/                     # Clean-room 64-bit Material You (M3) Pocket Fleet Manager app
-│   ├── src/                      # Portrait M3 Manager UI, ZIP reader & live SWF patcher
+├── launcher/                     # Clean-room 64-bit Material You (M3) Pocket Fleet Launcher app
+│   ├── src/                      # Single-screen M3 Launcher UI, ZIP reader & live SWF patcher
+│   ├── filepicker_ane/           # Native Android 15 SAF file picker ANE (Java + AS3)
 │   ├── generate_icons.py         # Original Pocket Fleet Orange PNG icon generator
-│   └── build_launcher.sh         # Reproducible 64-bit arm64-v8a Manager APK build script
+│   └── build_launcher.sh         # Reproducible 64-bit arm64-v8a Launcher APK build script
 ├── build64/                      # Standalone 64-bit APK patcher & clean-room ANE stub generator
 ├── tests/                        # Automated unit & integration test suite
 └── .github/workflows/ci.yml      # CI tests + OCI container build & GHCR publish workflow
