@@ -31,7 +31,7 @@ package {
     import flash.utils.setTimeout;
     import org.pocketfleet.filepicker.NativeFilePicker;
 
-    [SWF(width="412", height="840", backgroundColor="#13100d", frameRate="60")]
+    [SWF(width="800", height="480", backgroundColor="#13100d", frameRate="60")]
     public class PocketFleetLauncher extends MovieClip {
         private static const CACHE_FILENAME:String = "stock_pocketfleet.swf";
         private static const PREFS_NAME:String = "pf_manager_v1";
@@ -517,6 +517,8 @@ package {
                 uiRoot = null;
             }
 
+            // Rotate to landscape first and wait briefly so Android finishes orientation switch
+            // before Pocket Fleet initializes on its native 800x480 SHOW_ALL stage.
             try {
                 stage.setAspectRatio(StageAspectRatio.LANDSCAPE);
             } catch (err:Error) {}
@@ -528,20 +530,25 @@ package {
                 NativeApplication.nativeApplication.systemIdleMode = SystemIdleMode.KEEP_AWAKE;
             } catch (err2:Error) {}
 
-            gameLoader = new Loader();
-            gameLoader.contentLoaderInfo.addEventListener(IOErrorEvent.IO_ERROR, function(ev:IOErrorEvent):void {
-                isLaunching = false;
-                try { stage.setAspectRatio(StageAspectRatio.PORTRAIT); } catch (e3:Error) {}
-                stage.scaleMode = StageScaleMode.NO_SCALE;
-                stage.align = StageAlign.TOP_LEFT;
-                stage.addEventListener(Event.RESIZE, onStageResize);
-                buildUI("Runtime load error: " + ev.text);
-            });
-            addChild(gameLoader);
+            var doLoad:Function = function():void {
+                stage.scaleMode = StageScaleMode.SHOW_ALL;
+                stage.align = "";
+                gameLoader = new Loader();
+                gameLoader.contentLoaderInfo.addEventListener(IOErrorEvent.IO_ERROR, function(ev:IOErrorEvent):void {
+                    isLaunching = false;
+                    try { stage.setAspectRatio(StageAspectRatio.PORTRAIT); } catch (e3:Error) {}
+                    stage.scaleMode = StageScaleMode.NO_SCALE;
+                    stage.align = StageAlign.TOP_LEFT;
+                    stage.addEventListener(Event.RESIZE, onStageResize);
+                    buildUI("Runtime load error: " + ev.text);
+                });
+                addChild(gameLoader);
 
-            var ctx:LoaderContext = new LoaderContext(false, ApplicationDomain.currentDomain);
-            ctx.allowCodeImport = true;
-            gameLoader.loadBytes(swfBytes, ctx);
+                var ctx:LoaderContext = new LoaderContext(false, ApplicationDomain.currentDomain);
+                ctx.allowCodeImport = true;
+                gameLoader.loadBytes(swfBytes, ctx);
+            };
+            setTimeout(doLoad, 220);
         }
 
         // ===== M3 Vector Helpers =====
