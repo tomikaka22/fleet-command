@@ -1,0 +1,198 @@
+name: Build & Release Android Launcher APK
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version tag (e.g. v1.0.2; leave blank to use latest commit SHA as prerelease)"
+        required: false
+        default: ""
+      prerelease:
+        description: "Mark GitHub Release as prerelease"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-launcher:
+    name: Build FleetCommand-arm64.apk
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release version & tag
+        id: ver
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            INPUT_VER="${{ inputs.version }}"
+            if [ -n "$INPUT_VER" ]; then
+              TAG="$INPUT_VER"
+              [[ "$TAG" == v* ]] || TAG="v$TAG"
+              PRE="${{ inputs.prerelease }}"
+            else
+              TAG="dev-${GITHUB_SHA::7}"
+              PRE="true"
+            fi
+          else
+            TAG="${GITHUB_REF_NAME}"
+            PRE="false"
+            if [[ "$TAG" == *"-"* ]]; then
+              PRE="true"
+            fi
+          fi
+          CLEAN_VER="${TAG#v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$CLEAN_VER" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRE" >> "$GITHUB_OUTPUT"
+          echo "Resolved release tag=$TAG version=$CLEAN_VER prerelease=$PRE"
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Python 3.12 & Pillow
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow for icon generation
+        run: python3 -m pip install --quiet pillow
+
+      - name: Ensure Android SDK Platform 35 & Build-Tools 35.0.0
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMGR="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMGR" ] || SDKMGR="$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager | head -n 1)"
+          yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
+          "$SDKMGR" "platforms;android-35" "build-tools;35.0.0" >/dev/null
+
+      - name: Cache HARMAN AIR SDK (Linux)
+        id: cache-airsdk
+        uses: actions/cache@v4
+        with:
+          path: tools/airsdk
+          key: airsdk-linux-v1
+
+      - name: Download HARMAN AIR SDK (Linux)
+        if: steps.cache-airsdk.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p tools/downloads tools/airsdk
+          AIRSDK_ZIP="tools/downloads/AIRSDK_Linux.zip" python3 - <<'PY'
+          import json, os, urllib.request
+
+          out = os.environ["AIRSDK_ZIP"]
+          def get_json(url):
+              req = urllib.request.Request(url, headers={"User-Agent": "AIRSDKManager/1.5.1", "Accept": "application/json"})
+              return json.loads(urllib.request.urlopen(req, timeout=30).read().decode())
+
+          latest = get_json("https://api.airsdk.dev/releases/latest?types=production")
+          ver = latest.get("version") or latest.get("name") or latest.get("versionName")
+          if isinstance(ver, dict):
+              ver = ver.get("name") or ver.get("version")
+          print("Resolved AIR SDK version:", ver)
+
+          urls = get_json(f"https://api.airsdk.dev/releases/{ver}/urls")
+          candidates = urls.get("urls", urls) if isinstance(urls, dict) else {}
+          sdk_path = None
+          for k, v in candidates.items():
+              kl = k.lower()
+              if "linux" in kl and "flex" not in kl and isinstance(v, str):
+                  sdk_path = v
+                  break
+          if not sdk_path:
+              for k, v in candidates.items():
+                  if "linux" in k.lower() and isinstance(v, str):
+                      sdk_path = v
+                      break
+          if not sdk_path:
+              raise RuntimeError(f"Could not find Linux AIR SDK URL in: {urls}")
+
+          dl_url = sdk_path if sdk_path.startswith("http") else f"https://assets.airsdk.dev{sdk_path}"
+          sep = "&" if "?" in dl_url else "?"
+          dl_url = f"{dl_url}{sep}license=accepted"
+          print("Downloading HARMAN AIR SDK...")
+          req = urllib.request.Request(dl_url, headers={"User-Agent": "AIRSDKManager/1.5.1"})
+          with urllib.request.urlopen(req, timeout=180) as resp:
+              first = resp.read(4)
+              if first[:2] != b"PK":
+                  raise RuntimeError(f"Downloaded file is not a ZIP: {first!r}")
+              with open(out, "wb") as f:
+                  f.write(first)
+                  while True:
+                      chunk = resp.read(2 * 1024 * 1024)
+                      if not chunk:
+                          break
+                      f.write(chunk)
+          print("AIR SDK download complete.")
+          PY
+          unzip -q -o tools/downloads/AIRSDK_Linux.zip -d tools/airsdk
+          chmod +x tools/airsdk/bin/* || true
+          rm -f tools/downloads/AIRSDK_Linux.zip
+
+      - name: Restore Android signing keystore (optional secret)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          mkdir -p launcher/build
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > launcher/build/launcher_cert.p12
+            echo "Restored signing keystore from ANDROID_KEYSTORE_B64 secret."
+          else
+            echo "ANDROID_KEYSTORE_B64 not set; build script will generate an ephemeral keystore."
+          fi
+
+      - name: Build FleetCommand-arm64.apk
+        env:
+          AIR_SDK: ${{ github.workspace }}/tools/airsdk
+          LAUNCHER_VERSION: ${{ steps.ver.outputs.version }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS || 'pocketfleet' }}
+        run: |
+          chmod +x launcher/build_launcher.sh
+          ./launcher/build_launcher.sh "$GITHUB_WORKSPACE/FleetCommand-arm64.apk"
+
+      - name: Verify APK & generate SHA256 checksum
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging FleetCommand-arm64.apk | grep -iE "package:|application-label:|application:"
+          sha256sum FleetCommand-arm64.apk > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload APK build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FleetCommand-arm64-${{ steps.ver.outputs.tag }}
+          path: |
+            FleetCommand-arm64.apk
+            SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.ver.outputs.tag }}
+          PRE: ${{ steps.ver.outputs.prerelease }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Updating existing release $TAG..."
+            gh release upload "$TAG" FleetCommand-arm64.apk SHA256SUMS.txt --clobber
+          else
+            EXTRA_FLAGS=""
+            if [ "$PRE" = "true" ]; then
+              EXTRA_FLAGS="--prerelease"
+            fi
+            gh release create "$TAG" \
+              FleetCommand-arm64.apk \
+              SHA256SUMS.txt \
+              --target "$GITHUB_SHA" \
+              --title "Fleet Command $TAG" \
+              --generate-notes \
+              $EXTRA_FLAGS
+          fi

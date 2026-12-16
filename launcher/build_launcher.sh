@@ -8,6 +8,10 @@ TOOLS="$ROOT/tools"
 LAUNCHER="$ROOT/launcher"
 WORK="$LAUNCHER/build"
 OUT_APK="${1:-$ROOT/FleetCommand-arm64.apk}"
+RAW_VER="${LAUNCHER_VERSION:-1.0.1}"
+LAUNCHER_VER="${RAW_VER#v}"
+# AIR <versionNumber> requires numeric dot-separated components (e.g. 1.0.1)
+AIR_VERSION_NUM=$(python3 -c "import re,sys; m=re.match(r'^(\d+(?:\.\d+){0,2})', sys.argv[1]); print(m.group(1) if m else '1.0.1')" "$LAUNCHER_VER")
 
 export JAVA_HOME="${JAVA_HOME:-$TOOLS/jdk17}"
 export ANDROID_HOME="${ANDROID_HOME:-$TOOLS/android-sdk}"
@@ -110,8 +114,8 @@ cat > "$WORK/app/application.xml" <<EOF
 <?xml version="1.0" encoding="UTF-8" standalone="no" ?>
 <application xmlns="http://ns.adobe.com/air/application/${AIR_VER}">
   <id>org.fleetcommand.launcher</id>
-  <versionNumber>1.0.1</versionNumber>
-  <versionLabel>1.0.1-arm64</versionLabel>
+  <versionNumber>${AIR_VERSION_NUM}</versionNumber>
+  <versionLabel>${LAUNCHER_VER}-arm64</versionLabel>
   <filename>Fleet Command</filename>
   <name>Fleet Command</name>
   <initialWindow>
@@ -161,12 +165,13 @@ cat > "$WORK/app/application.xml" <<EOF
 </application>
 EOF
 
-CERT="$WORK/launcher_cert.p12"
+CERT="${KEYSTORE_PATH:-$WORK/launcher_cert.p12}"
+CERT_PASS="${KEYSTORE_PASS:-pocketfleet}"
 if [ ! -f "$CERT" ]; then
   python3 -c "import sys; sys.path.insert(0, '$ROOT/build64'); from prepare_stubs import ensure_keystore; ensure_keystore('$CERT')"
 fi
 
-echo "=== 6. Packaging 64-bit arm64-v8a Launcher APK -> $OUT_APK ==="
+echo "=== 6. Packaging 64-bit arm64-v8a Launcher APK (v${LAUNCHER_VER}) -> $OUT_APK ==="
 rm -f "$OUT_APK"
 mkdir -p "$TOOLS/android-home" "$TOOLS/gradle-home"
 ANDROID_USER_HOME="$TOOLS/android-home" \
@@ -174,7 +179,7 @@ GRADLE_USER_HOME="$TOOLS/gradle-home" \
 "$AIR_SDK/bin/adt" -package \
   -target apk-captive-runtime \
   -arch armv8 \
-  -storetype pkcs12 -keystore "$CERT" -storepass pocketfleet \
+  -storetype pkcs12 -keystore "$CERT" -storepass "$CERT_PASS" \
   "$OUT_APK" \
   "$WORK/app/application.xml" \
   -platformsdk "$ANDROID_HOME" \
