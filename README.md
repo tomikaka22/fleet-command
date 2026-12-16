@@ -2,39 +2,38 @@
   <img src="launcher/assets/logo.png" width="112" alt="Fleet Command Logo" />
 </p>
 
-# Fleet Command — Private Server Emulator & 64-bit Android Launcher
+# Fleet Command
 
-A self-hosted, zero-dependency Python 3 private server emulator, objective-playing AI fleet engine, Material You (M3) Admin WebUI, and clean-room 64-bit (`arm64-v8a`, Android 15+) **Fleet Command** Android launcher app built to preserve and play the classic 2012 multiplayer space shooter **Pocket Fleet (v1.5.7)**.
+Private server emulator, AI bots, web admin panel, and 64-bit (`arm64-v8a`) Android launcher for **Pocket Fleet (v1.5.7)**.
 
-> **Legal & Non-Affiliation Notice:** Fleet Command is an independent, non-commercial community preservation and interoperability project licensed under **GNU AGPL-3.0**. It is **not affiliated with, endorsed by, or connected to** Overdose Caffeine, Adobe, or HARMAN. This repository contains **zero** copyrighted APKs, SWFs, artwork, audio, or third-party SDK binaries. Users must supply their own legally obtained `pocket-fleet1-5-7.apk`.
+> Independent community project, not affiliated with Overdose Caffeine, Adobe, or HARMAN. No game files, APKs, or third-party SDKs are distributed here — you'll need to provide your own `pocket-fleet1-5-7.apk`.
 
 ---
 
 ## Features
 
-- **Zero-Dependency Python 3 Server (`server/`):**
-  - Full HTTP API (`/api.php`, MD5-signed Coffee Pack responses, SQLite WAL persistence for accounts, stats, sessions, and free Shop expansions).
-  - Dynamic Lobby & Server XML (`/xml2/main.xml`, `/xml/pocketfleet.xml`, `/xml2/pocketfleet_lobby.xml`, `/crossdomain.xml`, `/health`).
-  - Real-time multi-server TCP Coffee Pack match engine supporting all game modes (**Team Match**, **Capture the Orb**, **Aerie Invasion**, **Dogfight**, **Beginner Match**, and the hidden **Benchmark Arena**).
-- **Objective-Playing AI Fleet (`server/ai_fleet.py`):**
-  - Bots spawn from motherships, fly lead-pursuit combat bursts, fire guided missiles, capture/return orbs, escort carriers, bombard enemy motherships, dock to repair, and drop pickups.
-  - Swept segment projectile hit detection and authentic `5010` mega-cannon Capture the Orb damage.
-- **Material You (M3) Admin WebUI (`http://<host>:8480/admin`):**
-  - **Multi-Server Manager:** Spin up, stop, restart, delete, and promote Quick Select TCP match servers live.
-  - **Addable & Editable Balance Presets (`data/presets.json`):** Ships with **Custom Balance** (`3x` ship HP, `1.25x` speed, `1.12x` turn & weapon damage, `13` bots, no primary overheat, all unlocked) and **2012 Classic** (authentic 2012 `1.0x` stats, native client-side Drone/Aerie bots with `0` fake scoreboard players, `12`-player rooms, no primary overheat, `20` shockwave push, `5` clusters, `5` asteroids, all unlocked). Create, edit, clone, or delete custom presets with live **Now → Preset** diff previews.
-  - **36 Live-Tunable Knobs:** Ship stats, weapon damage/cadence/overheat, AI fleet size & skill, mega-cannon damage, respawn timers, asteroids, room player caps, and account/shop progression.
-  - **Signature Orange M3 Theme:** Light/Dark mode, responsive desktop nav rail & mobile bottom navigation bar, optional `PF_ADMIN_TOKEN` bearer auth.
-- **Fleet Command 64-bit Android Launcher (`launcher/`):**
-  - Single-screen portrait Material You (M3) launcher app with a native Android Adaptive Icon — contains **zero** copyrighted game assets.
-  - Users select their own `pocket-fleet1-5-7.apk` once on-device, enter & ping server URLs (automatically remembered as quick chips), toggle `120 / 60 / 23 FPS`, **Joystick Controls by Default**, **Skip 9s Match Countdown**, and **Benchmark Arena**, and tap **LAUNCH GAME** (patches locally in memory and rotates into 64-bit landscape gameplay).
-- **Optional Standalone 64-bit APK Patcher (`build64/`):**
-  - PC build pipeline using 100% clean-room pure-AS3 ANE stubs (`prepare_stubs.py`) and `patch_swf_url.py` if you prefer baking a standalone single-server APK.
+- **Python 3 Server (`server/`):**
+  - Zero external dependencies (standard library only).
+  - HTTP API (`/api.php`), lobby/server XML (`/xml2/main.xml`, `/xml/pocketfleet.xml`, `/xml2/pocketfleet_lobby.xml`, `/health`), and SQLite storage for accounts, stats, sessions, and shop items.
+  - Multi-server TCP match engine supporting all game modes (**Team Match**, **Capture the Orb**, **Aerie Invasion**, **Dogfight**, **Beginner Match**, and the hidden **Benchmark Arena**).
+- **AI Bots (`server/ai_fleet.py`):**
+  - Spawn from motherships, fight with primary weapons and missiles, capture/return orbs, escort carriers, attack enemy motherships, dock to repair, and drop pickups.
+- **Web Admin Panel (`http://<host>:8480/admin`):**
+  - Spin up, stop, restart, delete, and promote Quick Select TCP servers live.
+  - Ships with **Custom Balance** (`3x` ship HP, `1.25x` speed, `1.12x` turn & weapon damage, `13` bots, all gear unlocked) and **2012 Classic** (authentic `1.0x` stats, native client-side bots, `12`-player rooms, all gear unlocked). Add, edit, clone, or delete custom presets (`data/presets.json`).
+  - 36 tunable settings covering ships, weapons, bots, mega-cannon damage, respawns, asteroids, room limits, and progression.
+  - Light/dark theme, desktop & mobile layouts, optional `PF_ADMIN_TOKEN` auth.
+- **64-bit Android Launcher (`launcher/`):**
+  - Runs on modern 64-bit-only Android devices (Android 15+).
+  - Select your `pocket-fleet1-5-7.apk` once on-device, enter and ping server URLs (remembered as quick chips), pick `120 / 60 / 23 FPS`, toggle Joystick default, Skip 9s Countdown, or Benchmark Arena, and launch straight into landscape gameplay.
+- **Standalone 64-bit APK Patcher (`build64/`):**
+  - Optional PC script if you prefer building a single-server standalone APK.
 
 ---
 
-## Quick Start (OCI Containers)
+## Quick Start (Containers)
 
-### 1. Docker Compose / Podman Compose (Recommended)
+### 1. Docker Compose / Podman Compose
 
 ```bash
 cp .env.example .env
@@ -45,9 +44,9 @@ docker compose up -d --build
 podman compose up -d --build
 ```
 
-Open the Admin WebUI at **`http://localhost:8480/admin`** (or `http://<server-ip>:8480/admin`).
+Open the web admin panel at **`http://localhost:8480/admin`** (or `http://<server-ip>:8480/admin`).
 
-### 2. Rootless Podman + Systemd Quadlet (Fedora / RHEL / Linux)
+### 2. Rootless Podman + Systemd Quadlet (Fedora / Linux)
 
 One-command install as your non-root user:
 
@@ -68,7 +67,7 @@ systemctl --user daemon-reload
 systemctl --user start fleet-command.service
 systemctl --user status fleet-command.service
 
-# Keep the rootless service running after logout:
+# Keep running after logout:
 loginctl enable-linger "$USER"
 ```
 
@@ -79,7 +78,7 @@ sudo firewall-cmd --permanent --add-port=8480/tcp --add-port=8485-8490/tcp
 sudo firewall-cmd --reload
 ```
 
-### 3. Plain OCI Run (`podman run` / `docker run`)
+### 3. Plain `podman run` / `docker run`
 
 ```bash
 podman build -t fleet-command:1.0.0 -f Containerfile .
@@ -94,11 +93,11 @@ podman run -d --name fleet-command \
   fleet-command:1.0.0
 ```
 
-*(For Docker on non-SELinux hosts, drop `:Z` from the volume flag.)*
+*(Drop `:Z` from the volume flag on non-SELinux Docker hosts.)*
 
-### 4. Bare-Metal Python (No Container)
+### 4. Run Directly with Python
 
-Requires **Python 3.10+** (standard library only, no `pip install` needed):
+Requires **Python 3.10+** (no `pip install` needed):
 
 ```bash
 python3 server/pf_server.py
@@ -123,30 +122,26 @@ python3 server/pf_server.py
 | `PF_AUTO_REGISTER` | `0` | Auto-create accounts on login if username does not exist |
 | `PF_LOG_LEVEL` | `INFO` | Log verbosity (`DEBUG`, `INFO`, `WARNING`, `ERROR`) |
 
-> **Ports:** `8480/tcp` serves HTTP + WebUI. `8485-8490/tcp` reserves slots for the two default servers (`8485`, `8486`) plus up to 4 additional servers spun up dynamically in the Admin WebUI.
+> **Ports:** `8480/tcp` serves HTTP + WebUI. `8485-8490/tcp` covers the two default servers (`8485`, `8486`) plus up to 4 extra servers spun up from the WebUI.
 
 ---
 
-## Mobile Client — Fleet Command Launcher (`launcher/`)
+## Android Client (`launcher/`)
 
-Mobile users don't need a PC or APK rebuilds to patch, switch servers, or change FPS:
-
-1. **Build the clean-room 64-bit Launcher APK** (or attach it to your GitHub Release — it contains **zero** copyrighted game files):
+1. **Build the Launcher APK** (or grab it from Releases):
    ```bash
    ./launcher/build_launcher.sh
    ```
    Outputs `FleetCommand-arm64.apk` (`arm64-v8a`, Android 15 `targetSdkVersion=35`).
-2. **On your Android phone:**
+2. **On your phone:**
    - Install `FleetCommand-arm64.apk`.
-   - Tap **Select `pocket-fleet1-5-7.apk`** once (extracted & cached locally on-device — nothing is uploaded).
-   - Enter & **Ping** your server URL (automatically remembered as quick chips), choose FPS / Joystick default / patch options, and tap **LAUNCH GAME**.
+   - Tap **Select `pocket-fleet1-5-7.apk`** once (extracted and cached locally on-device).
+   - Enter & **Ping** your server URL, pick your FPS / control options, and tap **LAUNCH GAME**.
 
 ### Optional: Standalone Single-Server APK (`build64/`)
 
-If you prefer building a standalone patched APK pointed at a fixed server URL:
-
-1. Extract your legally obtained `pocket-fleet1-5-7.apk` into `extracted/` and run `python3 build64/prepare_stubs.py` (clean-room pure-AS3 stubs; zero decompilation needed).
-2. Rebuild for your server's IP or domain:
+1. Extract `pocket-fleet1-5-7.apk` into `extracted/` and run `python3 build64/prepare_stubs.py`.
+2. Build for a fixed server IP/domain:
    ```bash
    ./build64/rebuild_apk.sh 192.168.1.50 8480
    ```
@@ -169,26 +164,26 @@ python3 -m unittest discover -s tests -v
 
 ```text
 .
-├── Containerfile                 # OCI container image (Podman / Docker / GHCR)
+├── Containerfile                 # Container image (Podman / Docker / GHCR)
 ├── compose.yaml                  # Docker Compose & Podman Compose stack
 ├── .env.example                  # Sample environment configuration
 ├── deploy/quadlet/               # Rootless Podman systemd Quadlet units & installer
 ├── server/
-│   ├── pf_server.py              # HTTP API, Lobby XML, SQLite WAL DB & TCP match server
-│   ├── server_manager.py         # Multi-server lifecycle & editable presets (presets.json)
+│   ├── pf_server.py              # HTTP API, Lobby XML, SQLite DB & TCP match server
+│   ├── server_manager.py         # Multi-server lifecycle & presets (presets.json)
 │   ├── balance.py                # 36-knob BalanceConfig & presets
-│   ├── ai_fleet.py               # Server-side AI fleet, physics, combat & objectives
+│   ├── ai_fleet.py               # Server-side AI bots, physics, combat & objectives
 │   ├── game_data.py              # Ship/weapon tables & client config generator
-│   ├── admin_ui.py               # Self-contained Material You (M3) Admin WebUI
+│   ├── admin_ui.py               # Self-contained web admin panel
 │   └── Containerfile             # Standalone server-context Containerfile
-├── launcher/                     # Clean-room 64-bit Material You (M3) Fleet Command Android app
-│   ├── src/                      # Single-screen M3 Launcher UI, ZIP reader & live SWF patcher
+├── launcher/                     # 64-bit Fleet Command Android launcher app
+│   ├── src/                      # Launcher UI, ZIP reader & live SWF patcher
 │   ├── filepicker_ane/           # Native Android 15 SAF file picker ANE (Java + AS3)
-│   ├── generate_icons.py         # Original Fleet Command icon & Adaptive Icon generator
-│   └── build_launcher.sh         # Reproducible 64-bit arm64-v8a Launcher APK build script
-├── build64/                      # Standalone 64-bit APK patcher & clean-room ANE stub generator
-├── tests/                        # Automated unit & integration test suite
-└── .github/workflows/ci.yml      # CI tests + OCI container build & GHCR publish workflow
+│   ├── generate_icons.py         # App icon & Android Adaptive Icon generator
+│   └── build_launcher.sh         # 64-bit arm64-v8a APK build script
+├── build64/                      # Standalone 64-bit APK patcher & ANE stub generator
+├── tests/                        # Unit & integration tests
+└── .github/workflows/ci.yml      # CI tests + container build & GHCR publish
 ```
 
 ## License
