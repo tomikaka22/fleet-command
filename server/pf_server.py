@@ -458,14 +458,16 @@ class GameRoom:
         elif self.encoded_args:
             self.encoded_args = f"{self.encoded_args}&d2playerlimit={clamped}"
 
-    def display_meta(self) -> dict[str, str]:
+    def display_meta(self) -> dict:
         decoded = self.encoded_args.replace("%", " ")
-        meta = {"name": f"Room {self.room_id}", "map_name": "Map_1", "gametype_name": f"Mode {self.gametype}"}
+        meta: dict = {"name": f"Room {self.room_id}", "map_id": 1, "map_name": "Map_1", "gametype_name": f"Mode {self.gametype}"}
         for part in decoded.split("&"):
             if "=" in part:
                 k, v = part.split("=", 1)
                 if k == "d2roomname" and v:
                     meta["name"] = v
+                elif k == "d2mapid" and v.isdigit():
+                    meta["map_id"] = int(v)
                 elif k == "d2mapname" and v:
                     meta["map_name"] = v
                 elif k == "d2gametype_name" and v:
@@ -1147,6 +1149,7 @@ class PocketFleetHTTPServer:
                 "badge_color": ms.badge_color,
                 "balance_mode": ms.balance.mode,
                 "name": meta["name"],
+                "map_id": meta["map_id"],
                 "map_name": meta["map_name"],
                 "gametype": r.gametype,
                 "gametype_name": meta["gametype_name"],
@@ -1469,6 +1472,20 @@ class PocketFleetHTTPServer:
                             allow_bots=bool(data.get("allow_bots", True)),
                         )
                         return self._json_ok({"ok": True, "room_id": rid})
+
+                    if path == "/api/admin/room/edit":
+                        sid = str(data.get("server_id") or data.get("profile") or "")
+                        rid = int(data.get("room_id", -1))
+                        ok = self.manager.update_room(
+                            server_id=sid,
+                            room_id=rid,
+                            name=str(data.get("name", f"Room {rid}")),
+                            gametype=int(data.get("gametype", 2)),
+                            map_id=int(data.get("map_id", 1)),
+                            player_limit=int(data.get("player_limit", 16)),
+                            allow_bots=bool(data.get("allow_bots", True)),
+                        )
+                        return self._json_ok({"ok": ok, "room_id": rid})
 
                     if path == "/api/admin/room/delete":
                         sid = str(data.get("server_id") or data.get("profile") or "")

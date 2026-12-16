@@ -168,6 +168,31 @@ class ServerIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(st.value, 200)
         self.assertNotIn("turbo_test", self.mgr.presets)
 
+        # Add & edit a room live
+        st, _, body = await self._req(
+            "POST",
+            "/api/admin/room/add",
+            headers=auth,
+            body={"server_id": "custom_balance", "name": "Temp Arena", "gametype": 2, "map_id": 1, "player_limit": 12, "allow_bots": True},
+        )
+        self.assertEqual(st.value, 200)
+        rid = json.loads(body)["room_id"]
+        st, _, body = await self._req(
+            "POST",
+            "/api/admin/room/edit",
+            headers=auth,
+            body={"server_id": "custom_balance", "room_id": rid, "name": "Solar Rift", "gametype": 3, "map_id": 4, "player_limit": 14, "allow_bots": False},
+        )
+        self.assertEqual(st.value, 200)
+        self.assertTrue(json.loads(body)["ok"])
+        edited = self.mgr.servers["custom_balance"].game_server.rooms[rid]
+        meta = edited.display_meta()
+        self.assertEqual(meta["name"], "Solar Rift")
+        self.assertEqual(meta["map_id"], 4)
+        self.assertEqual(edited.gametype, 3)
+        self.assertEqual(edited.player_limit, 14)
+        self.assertFalse(edited.allow_bots)
+
     async def test_game_api_register_and_login(self):
         uid, err = self.db.create_user("AcePilot", "hunter2")
         self.assertIsNotNone(uid)

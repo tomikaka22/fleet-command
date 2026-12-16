@@ -858,16 +858,17 @@ ADMIN_HTML = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<!-- M3 Add Room Dialog -->
+<!-- M3 Add / Edit Room Dialog -->
 <div class="dialog-scrim" id="add-room-modal" onclick="if(event.target===this) closeModal('add-room-modal')">
   <div class="m3-dialog">
-    <h3>Add Room to <span id="ar-srv-name">Server</span></h3>
-    <div class="setting-desc">Immediately adds a persistent room to this server's room browser list.</div>
+    <h3 id="ar-title">Add Room to <span id="ar-srv-name">Server</span></h3>
+    <div class="setting-desc" id="ar-desc">Immediately adds a persistent room to this server's room browser list.</div>
     <input type="hidden" id="ar-server-id" />
+    <input type="hidden" id="ar-room-id" />
     <div class="dlg-grid">
       <div class="dlg-full"><label class="dlg-lbl">Room Name<input type="text" id="ar-name" value="Vanguard Sector" /></label></div>
       <div><label class="dlg-lbl">Game Mode
-        <select id="ar-gametype">
+        <select id="ar-gametype" onchange="onRoomModeChange()">
           <option value="2">Team Match</option>
           <option value="3">Capture the Orb</option>
           <option value="1">Aerie Invasion</option>
@@ -886,14 +887,14 @@ ADMIN_HTML = r"""<!DOCTYPE html>
         </select>
       </label></div>
       <div><label class="dlg-lbl">Max Players<input type="number" id="ar-cap" value="16" min="2" max="19" /></label></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;padding-top:18px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-top:18px;" id="ar-bots-wrap">
         <span class="dlg-lbl">AI Bots</span>
         <label class="m3-switch"><input type="checkbox" id="ar-bots" checked /><span class="m3-track"></span></label>
       </div>
     </div>
     <div style="display:flex;justify-content:flex-end;gap:8px;">
       <button class="md-btn outlined" onclick="closeModal('add-room-modal')">Cancel</button>
-      <button class="md-btn filled" onclick="submitAddRoom()">Add Room</button>
+      <button class="md-btn filled" id="ar-submit-btn" onclick="submitAddRoom()">Add Room</button>
     </div>
   </div>
 </div>
@@ -1433,10 +1434,46 @@ function renderPresetBar() {
     `<button class="md-btn filled sm" title="Save current sliders as a new reusable preset" onclick="openPresetEditor(null)">+ Save as Preset</button>`;
 }
 
+function onRoomModeChange() {
+  const isBench = Number(document.getElementById("ar-gametype").value) === 100;
+  const wrap = document.getElementById("ar-bots-wrap");
+  const cb = document.getElementById("ar-bots");
+  if (isBench) cb.checked = false;
+  cb.disabled = isBench;
+  if (wrap) wrap.style.opacity = isBench ? "0.45" : "1";
+}
+
 function openAddRoomModal(serverId, label, defaultCap) {
   document.getElementById("ar-server-id").value = serverId;
-  document.getElementById("ar-srv-name").textContent = label;
+  document.getElementById("ar-room-id").value = "";
+  document.getElementById("ar-title").innerHTML = `Add Room to <span id="ar-srv-name">${esc(label)}</span>`;
+  document.getElementById("ar-desc").textContent = "Immediately adds a persistent room to this server's room browser list.";
+  document.getElementById("ar-submit-btn").textContent = "Add Room";
+  document.getElementById("ar-name").value = "Vanguard Sector";
+  document.getElementById("ar-gametype").value = "2";
+  document.getElementById("ar-map").value = "1";
   document.getElementById("ar-cap").value = defaultCap || 16;
+  document.getElementById("ar-bots").checked = true;
+  onRoomModeChange();
+  document.getElementById("add-room-modal").classList.add("open");
+}
+
+function openEditRoomModal(serverId, roomId) {
+  const rooms = (window._lastOverview && window._lastOverview.rooms) || [];
+  const r = rooms.find(x => x.server_id === serverId && x.room_id === roomId);
+  if (!r) return;
+  const srvLabel = r.server_label || serverId;
+  document.getElementById("ar-server-id").value = serverId;
+  document.getElementById("ar-room-id").value = String(roomId);
+  document.getElementById("ar-title").innerHTML = `Edit Room #${roomId} <span style="font-size:14px;font-weight:500;color:var(--md-on-surface-variant);">(${esc(srvLabel)})</span>`;
+  document.getElementById("ar-desc").textContent = "Updates this room live in the in-game room browser and saves to data/servers.json.";
+  document.getElementById("ar-submit-btn").textContent = "Save Room";
+  document.getElementById("ar-name").value = stripRoomTag(r.name);
+  document.getElementById("ar-gametype").value = String(r.gametype || 2);
+  document.getElementById("ar-map").value = String(r.map_id || 1);
+  document.getElementById("ar-cap").value = r.player_limit || 16;
+  document.getElementById("ar-bots").checked = Boolean(r.allow_bots);
+  onRoomModeChange();
   document.getElementById("add-room-modal").classList.add("open");
 }
 
@@ -1502,6 +1539,8 @@ async function serverAction(action, serverId, label) {
 
 async function submitAddRoom() {
   const sid = document.getElementById("ar-server-id").value;
+  const ridRaw = document.getElementById("ar-room-id").value.trim();
+  const isEdit = ridRaw !== "";
   const payload = {
     server_id: sid,
     name: document.getElementById("ar-name").value.trim() || "Custom Arena",
@@ -1510,12 +1549,14 @@ async function submitAddRoom() {
     player_limit: Number(document.getElementById("ar-cap").value || 16),
     allow_bots: document.getElementById("ar-bots").checked,
   };
+  if (isEdit) payload.room_id = Number(ridRaw);
   try {
-    const res = await apiFetch("/api/admin/room/add", { method: "POST", body: JSON.stringify(payload) });
+    const endpoint = isEdit ? "/api/admin/room/edit" : "/api/admin/room/add";
+    const res = await apiFetch(endpoint, { method: "POST", body: JSON.stringify(payload) });
     closeModal("add-room-modal");
-    snack(`Added room #${res.room_id} '${payload.name}'`);
+    snack(isEdit ? `Saved room #${payload.room_id} '${payload.name}'` : `Added room #${res.room_id} '${payload.name}'`);
     refreshOverview();
-  } catch (e) { snack("Add room failed: " + e.message); }
+  } catch (e) { snack((isEdit ? "Save" : "Add") + " room failed: " + e.message); }
 }
 
 async function deleteRoom(rid, serverId, name) {
@@ -1740,6 +1781,9 @@ function renderRoomCard(r) {
       </div>
       <div style="display:flex;gap:4px;align-items:center;">
         ${stateBadge}
+        <button class="md-btn ghost icon-sm" title="Edit room" aria-label="Edit room" onclick="openEditRoomModal('${esc(r.server_id)}', ${r.room_id})">
+          <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg>
+        </button>
         <button class="md-btn ghost err icon-sm" title="Remove room" aria-label="Remove room" onclick="deleteRoom(${r.room_id}, '${esc(r.server_id)}', '${esc(cleanTitle)}')">
           <svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
         </button>

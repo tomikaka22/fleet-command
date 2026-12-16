@@ -854,6 +854,41 @@ class ServerManager:
         log.info("ADMIN [%s]: added room #%d '%s' (gt=%d, map=%d, cap=%d)", server_id, rid, name, gt, map_id, plim)
         return rid
 
+    def update_room(
+        self,
+        server_id: str,
+        room_id: int,
+        name: str,
+        gametype: int,
+        map_id: int,
+        player_limit: int,
+        allow_bots: bool,
+    ) -> bool:
+        ms = self.servers.get(server_id)
+        if not ms or not ms.game_server:
+            raise KeyError(f"Unknown server '{server_id}'")
+        srv = ms.game_server
+        room = srv.rooms.get(int(room_id))
+        if not room or int(room_id) == 999:
+            return False
+        gt = int(gametype)
+        mid = max(1, min(5, int(map_id)))
+        plim = max(2, min(19, int(player_limit)))
+        ab = bool(allow_bots) if gt != 100 else False
+        old_gt = room.gametype
+        clean_name = name.strip() or f"Room {room_id}"
+        room.gametype = gt
+        room.player_limit = plim
+        room.allow_bots = ab
+        room.encoded_args = _encode_room_args(clean_name, gt, mid, plim)
+        if old_gt != gt and room.ai is not None:
+            srv.reset_room_ai(int(room_id))
+        else:
+            srv.update_room_config(int(room_id), player_limit=plim, allow_bots=ab)
+        self.save_state()
+        log.info("ADMIN [%s]: updated room #%d '%s' (gt=%d, map=%d, cap=%d, bots=%s)", server_id, room_id, clean_name, gt, mid, plim, ab)
+        return True
+
     def delete_room(self, server_id: str, room_id: int) -> bool:
         ms = self.servers.get(server_id)
         if not ms or not ms.game_server:
