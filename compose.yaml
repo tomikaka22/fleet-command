@@ -1,18 +1,18 @@
-# Pocket Fleet 1.5.7 Private Server Emulator — OCI Compose (Docker Compose & Podman Compose)
+# Fleet Command — OCI Compose (Docker Compose & Podman Compose)
 # Usage:
 #   cp .env.example .env   # optional: set PF_PUBLIC_HOST / PF_ADMIN_TOKEN
 #   docker compose up -d --build
 #   # or: podman compose up -d --build
 
 services:
-  pocketfleet:
+  fleet-command:
     build:
       context: .
       dockerfile: Containerfile
     # To pull a prebuilt image from GHCR instead of building locally, comment out `build:` above
     # and uncomment `image:` below with your GitHub org/username:
-    # image: ghcr.io/<your-github-user>/pocket-fleet-server:latest
-    container_name: pocketfleet-server
+    # image: ghcr.io/<your-github-user>/fleet-command:latest
+    container_name: fleet-command
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
@@ -37,7 +37,7 @@ services:
       PF_AUTO_REGISTER: "${PF_AUTO_REGISTER:-0}"
       PF_LOG_LEVEL: "${PF_LOG_LEVEL:-INFO}"
     volumes:
-      - pocketfleet-data:/data
+      - fleet-command-data:/data
 
 volumes:
-  pocketfleet-data:
+  fleet-command-data:

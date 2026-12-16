@@ -47,17 +47,17 @@ jobs:
 
       - name: Build local image & run healthcheck smoke test
         run: |
-          docker build -t pocketfleet-server:ci -f Containerfile .
-          docker run -d --name pf-ci -p 18480:8480 pocketfleet-server:ci
+          docker build -t fleet-command:ci -f Containerfile .
+          docker run -d --name fc-ci -p 18480:8480 fleet-command:ci
           for i in $(seq 1 15); do
             if curl -fsS http://127.0.0.1:18480/health; then
               echo ""
-              docker stop pf-ci
+              docker stop fc-ci
               exit 0
             fi
             sleep 1
           done
-          docker logs pf-ci
+          docker logs fc-ci
           exit 1
 
       - name: Log in to GitHub Container Registry

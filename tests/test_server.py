@@ -1,4 +1,4 @@
-"""Automated unit and integration tests for Pocket Fleet 1.5.7 Server Emulator."""
+"""Automated unit and integration tests for Fleet Command Server."""
 
 from __future__ import annotations
 

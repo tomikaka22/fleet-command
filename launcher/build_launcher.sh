@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Build the clean-room 64-bit Material You Pocket Fleet Launcher APK (arm64-v8a).
-# Contains ZERO copyrighted Pocket Fleet assets — users select their own APK on-device.
+# Build the clean-room 64-bit Material You Fleet Command Launcher APK (arm64-v8a).
+# Contains ZERO copyrighted game assets — users select their own APK on-device.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TOOLS="$ROOT/tools"
 LAUNCHER="$ROOT/launcher"
 WORK="$LAUNCHER/build"
-OUT_APK="${1:-$ROOT/PocketFleetLauncher-arm64.apk}"
+OUT_APK="${1:-$ROOT/FleetCommand-arm64.apk}"
 
 export JAVA_HOME="${JAVA_HOME:-$TOOLS/jdk17}"
 export ANDROID_HOME="${ANDROID_HOME:-$TOOLS/android-sdk}"
@@ -61,14 +61,14 @@ done
 
 echo "=== 2b. Building native Android 15 SAF FilePicker ANE ==="
 FP_SRC="$LAUNCHER/filepicker_ane"
-FP_TMP="$WORK/ane_tmp/org.pocketfleet.filepicker"
+FP_TMP="$WORK/ane_tmp/org.fleetcommand.filepicker"
 rm -rf "$FP_TMP"
 mkdir -p "$FP_TMP/classes" "$FP_TMP/android" "$FP_TMP/default"
 
 ANDROID_JAR=$(ls "$ANDROID_HOME"/platforms/android-*/android.jar | sort -V | tail -n 1)
 FRE_JAR="$AIR_SDK/lib/android/FlashRuntimeExtensions.jar"
 "$JAVA_HOME/bin/javac" --release 8 -cp "$ANDROID_JAR:$FRE_JAR" -d "$FP_TMP/classes" \
-  "$FP_SRC/java/org/pocketfleet/filepicker/"*.java
+  "$FP_SRC/java/org/fleetcommand/filepicker/"*.java
 "$JAVA_HOME/bin/jar" cf "$FP_TMP/android/libfilepicker.jar" -C "$FP_TMP/classes" .
 
 "$COMPC" \
@@ -87,35 +87,35 @@ import re
 txt = re.sub(r'http://ns\.adobe\.com/air/extension/[0-9.]+', 'http://ns.adobe.com/air/extension/$AIR_VER', txt)
 open('$FP_TMP/extension.xml', 'w').write(txt)
 "
-"$AIR_SDK/bin/adt" -package -target ane "$WORK/anes/org.pocketfleet.filepicker.ane" \
+"$AIR_SDK/bin/adt" -package -target ane "$WORK/anes/org.fleetcommand.filepicker.ane" \
   "$FP_TMP/extension.xml" \
   -swc "$FP_TMP/filepicker.swc" \
   -platform Android-ARM64 -C "$FP_TMP/android" library.swf libfilepicker.jar \
   -platform default -C "$FP_TMP/default" library.swf
 
-echo "=== 3. Generating original Pocket Fleet Orange M3 icons (+ Android Adaptive Icon) ==="
+echo "=== 3. Generating original Fleet Command M3 icons (+ Android Adaptive Icon) ==="
 rm -rf "$WORK/app/android_res"
 python3 "$LAUNCHER/generate_icons.py" "$WORK/app/icons" "$WORK/app/android_res"
 
-echo "=== 4. Compiling PocketFleetLauncher.swf ==="
+echo "=== 4. Compiling FleetCommandLauncher.swf ==="
 "$MXMLC" \
   -source-path "$LAUNCHER/src" \
   -external-library-path+="$FP_TMP/filepicker.swc" \
   -swf-version 27 \
-  -output "$WORK/app/PocketFleetLauncher.swf" \
-  "$LAUNCHER/src/PocketFleetLauncher.as"
+  -output "$WORK/app/FleetCommandLauncher.swf" \
+  "$LAUNCHER/src/FleetCommandLauncher.as"
 
 echo "=== 5. Writing application.xml ==="
 cat > "$WORK/app/application.xml" <<EOF
 <?xml version="1.0" encoding="UTF-8" standalone="no" ?>
 <application xmlns="http://ns.adobe.com/air/application/${AIR_VER}">
-  <id>org.pocketfleet.launcher64</id>
+  <id>org.fleetcommand.launcher</id>
   <versionNumber>1.0.1</versionNumber>
   <versionLabel>1.0.1-arm64</versionLabel>
-  <filename>Pocket Fleet Launcher</filename>
-  <name>Pocket Fleet Launcher</name>
+  <filename>Fleet Command</filename>
+  <name>Fleet Command</name>
   <initialWindow>
-    <content>PocketFleetLauncher.swf</content>
+    <content>FleetCommandLauncher.swf</content>
     <systemChrome>standard</systemChrome>
     <transparent>false</transparent>
     <visible>true</visible>
@@ -143,13 +143,13 @@ cat > "$WORK/app/application.xml" <<EOF
         <uses-permission android:name="android.permission.VIBRATE"/>
         <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
         <application android:usesCleartextTraffic="true" android:hardwareAccelerated="true" android:roundIcon="@mipmap/icon">
-          <activity android:name="org.pocketfleet.filepicker.PickerActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:exported="false"/>
+          <activity android:name="org.fleetcommand.filepicker.PickerActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:exported="false"/>
         </application>
       </manifest>
     ]]></manifestAdditions>
   </android>
   <extensions>
-    <extensionID>org.pocketfleet.filepicker</extensionID>
+    <extensionID>org.fleetcommand.filepicker</extensionID>
     <extensionID>com.adobe.Vibration</extensionID>
     <extensionID>com.milkmangames.extensions.AndroidIAB</extensionID>
     <extensionID>com.tapfortap.ane</extensionID>
@@ -179,8 +179,8 @@ GRADLE_USER_HOME="$TOOLS/gradle-home" \
   "$WORK/app/application.xml" \
   -platformsdk "$ANDROID_HOME" \
   -resdir "$WORK/app/android_res" \
-  -C "$WORK/app" PocketFleetLauncher.swf icons \
+  -C "$WORK/app" FleetCommandLauncher.swf icons \
   -extdir "$WORK/anes"
 
-echo "=== Built clean-room 64-bit Pocket Fleet Launcher APK ==="
+echo "=== Built clean-room 64-bit Fleet Command APK ==="
 ls -lh "$OUT_APK"

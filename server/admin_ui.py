@@ -1,6 +1,6 @@
-"""Material You (Material Design 3) Responsive Admin & Balance WebUI for Pocket Fleet 1.5.7.
+"""Material You (Material Design 3) Responsive Admin & Balance WebUI for Fleet Command.
 
-Served directly by PocketFleetHTTPServer at GET / and GET /admin with zero
+Served directly by FleetCommandHTTPServer at GET / and GET /admin with zero
 external dependencies (works offline, on LAN, over USB adb reverse, and in Podman Quadlet).
 """
 
@@ -13,11 +13,11 @@ ADMIN_HTML = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Pocket Fleet — Material You Console</title>
+<title>Fleet Command — Material You Console</title>
 <link rel="icon" type="image/png" href="__PF_LOGO_URI__" />
 <link rel="apple-touch-icon" href="__PF_LOGO_URI__" />
 <style>
-  /* ===== Material Design 3 (Material You) — Pocket Fleet Orange Palette ===== */
+  /* ===== Material Design 3 (Material You) — Fleet Command Orange Palette ===== */
   :root,
   [data-theme="dark"] {
     --md-primary: #ff9f2e;
@@ -560,7 +560,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
 <div class="shell">
   <!-- Desktop M3 Navigation Rail -->
   <aside class="nav-rail" aria-label="Main navigation">
-    <div class="rail-brand" title="Pocket Fleet" style="background:none;padding:0;overflow:hidden;"><img src="__PF_LOGO_URI__" alt="PF" style="width:44px;height:44px;border-radius:14px;display:block;" /></div>
+    <div class="rail-brand" title="Fleet Command" style="background:none;padding:0;overflow:hidden;"><img src="__PF_LOGO_URI__" alt="FC" style="width:44px;height:44px;border-radius:14px;display:block;" /></div>
     <button class="nav-item active" data-tab="overview" onclick="switchTab('overview')">
       <span class="nav-pill"><svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg></span>
       <span class="nav-lbl">Servers</span>
@@ -583,7 +583,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
     <!-- M3 Top App Bar -->
     <header class="top-bar">
       <div class="top-title">
-        <h1>Pocket Fleet Command</h1>
+        <h1>Fleet Command</h1>
         <div class="sub" id="server-endpoints">Connecting to server...</div>
       </div>
       <div class="top-actions">
@@ -1010,7 +1010,7 @@ const BADGE_COLORS = [
 let editorSelectedColor = "teal";
 let createSelectedColor = "teal";
 
-// Restore Material You Light / Dark Theme (Pocket Fleet Orange)
+// Restore Material You Light / Dark Theme (Fleet Command Orange)
 (function initTheme() {
   const savedTheme = localStorage.getItem("pf_m3_theme") || "dark";
   document.documentElement.dataset.theme = savedTheme;

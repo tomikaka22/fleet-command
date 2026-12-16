@@ -136,7 +136,7 @@ def main() -> None:
     if os.path.exists(ASSET_LOGO):
         try:
             generate_from_logo_pillow(ASSET_LOGO, out_dir, res_dir)
-            print(f"Generated Pocket Fleet Launcher icons (+ adaptive res) from {ASSET_LOGO} -> {out_dir}")
+            print(f"Generated Fleet Command icons (+ adaptive res) from {ASSET_LOGO} -> {out_dir}")
             return
         except ImportError:
             pass
@@ -154,7 +154,7 @@ def main() -> None:
                 sz,
                 _render_fallback_icon(sz, rounded=False, scale=0.25),
             )
-    print(f"Generated fallback Pocket Fleet Orange icons -> {out_dir}")
+    print(f"Generated fallback Fleet Command Orange icons -> {out_dir}")
 
 
 if __name__ == "__main__":

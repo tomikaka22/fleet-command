@@ -4,7 +4,7 @@ package {
 
     /**
      * Pure ActionScript 3 in-memory SWF + DoABC binary patcher for Pocket Fleet 1.5.7.
-     * Runs 100% locally on-device with step-by-step logging for Pocket Fleet Manager.
+     * Runs 100% locally on-device with step-by-step logging for Fleet Command.
      */
     public class SwfPatcher {
         public static function patch(

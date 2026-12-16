@@ -1,4 +1,4 @@
-package org.pocketfleet.filepicker {
+package org.fleetcommand.filepicker {
     import flash.events.EventDispatcher;
     import flash.events.StatusEvent;
     import flash.external.ExtensionContext;
@@ -21,7 +21,7 @@ package org.pocketfleet.filepicker {
         public function NativeFilePicker() {
             super();
             try {
-                ctx = ExtensionContext.createExtensionContext("org.pocketfleet.filepicker", "");
+                ctx = ExtensionContext.createExtensionContext("org.fleetcommand.filepicker", "");
                 if (ctx) {
                     ctx.addEventListener(StatusEvent.STATUS, onStatus);
                 }

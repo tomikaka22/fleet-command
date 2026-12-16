@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
 FROM docker.io/library/python:3.12-alpine
 
-LABEL org.opencontainers.image.title="Pocket Fleet Private Server Emulator" \
-      org.opencontainers.image.description="Zero-dependency Python 3 server emulator, AI fleet engine, and Material You Admin WebUI for Pocket Fleet 1.5.7" \
+LABEL org.opencontainers.image.title="Fleet Command" \
+      org.opencontainers.image.description="Zero-dependency Python 3 private server emulator, AI fleet engine, and Material You Admin WebUI compatible with Pocket Fleet 1.5.7" \
       org.opencontainers.image.version="1.0.0" \
       org.opencontainers.image.licenses="AGPL-3.0-only"
 

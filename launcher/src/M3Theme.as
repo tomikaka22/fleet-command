@@ -1,6 +1,6 @@
 package {
     /**
-     * Material Design 3 (Material You) — Pocket Fleet Orange Signature Palette.
+     * Material Design 3 (Material You) — Fleet Command Orange Signature Palette.
      */
     public class M3Theme {
         public static const BG:uint                     = 0x13100d;

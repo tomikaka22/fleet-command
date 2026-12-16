@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pocket Fleet 1.5.7 Private Server Emulator (HTTP API + Lobby XML + TCP Match Servers + M3 WebUI).
+"""Fleet Command — Private Server Emulator for Pocket Fleet 1.5.7 (HTTP API + Lobby XML + TCP Match Servers + M3 WebUI).
 
 Zero external dependencies (Python 3.10+ standard library only).
 Designed for OCI containers (Podman / Docker / Compose), rootless systemd Quadlets, and bare metal.
@@ -50,7 +50,7 @@ logging.basicConfig(
     level=os.environ.get("PF_LOG_LEVEL", "INFO").upper(),
     format="%(asctime)s [%(levelname)s] %(message)s",
 )
-log = logging.getLogger("pocketfleet")
+log = logging.getLogger("fleetcommand")
 
 
 class RingLogHandler(logging.Handler):
@@ -1725,7 +1725,7 @@ async def main():
     await manager.start_all_desired()
     web_server = await asyncio.start_server(http_srv.handle_http, bind_host, http_port)
 
-    log.info("Pocket Fleet Server Emulator v%s started!", __version__)
+    log.info("Fleet Command Server v%s started!", __version__)
     log.info("  Admin WebUI (M3)        : http://%s:%d/admin", bind_host, http_port)
     log.info("  HTTP API & Lobby XML    : http://%s:%d", bind_host, http_port)
     for ms in manager.servers.values():
@@ -1762,7 +1762,7 @@ async def main():
             pass
         await manager.shutdown_all()
         db.close()
-        log.info("Pocket Fleet Server Emulator stopped.")
+        log.info("Fleet Command Server stopped.")
 
 
 if __name__ == "__main__":

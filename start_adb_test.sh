@@ -20,6 +20,6 @@ for p in 8485 8486 8487 8488 8489 8490; do
     "$ADB" reverse "tcp:$p" "tcp:$p"
 done
 
-echo "=== Starting Pocket Fleet server emulator & launching app (Ctrl+C to stop) ==="
+echo "=== Starting Fleet Command server & launching app (Ctrl+C to stop) ==="
 (sleep 1 && "$ADB" shell am force-stop air.com.odcaf.pocketfleet64 && "$ADB" shell am start -n air.com.odcaf.pocketfleet64/.AIRAppEntry) &
 exec python3 -u "$ROOT/server/pf_server.py"

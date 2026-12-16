@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <extension xmlns="http://ns.adobe.com/air/extension/51.5">
-  <id>org.pocketfleet.filepicker</id>
+  <id>org.fleetcommand.filepicker</id>
   <versionNumber>1.0.0</versionNumber>
   <platforms>
     <platform name="Android-ARM64">
       <applicationDeployment>
         <nativeLibrary>libfilepicker.jar</nativeLibrary>
-        <initializer>org.pocketfleet.filepicker.FilePickerExtension</initializer>
+        <initializer>org.fleetcommand.filepicker.FilePickerExtension</initializer>
       </applicationDeployment>
     </platform>
     <platform name="default">

@@ -1,4 +1,4 @@
-"""Server-side AI Fleet player simulator for Pocket Fleet 1.5.7.
+"""Server-side AI Fleet player simulator for Fleet Command (Pocket Fleet 1.5.7 compatible).
 
 Spawns AI pilots directly into human player slots (plid 1..19, strictly below
 bot_player_id_start=20) so that:
@@ -39,7 +39,7 @@ from game_data import (
     apply_weapon_balance,
 )
 
-log = logging.getLogger("pf_server")
+log = logging.getLogger("fleetcommand")
 
 MAP_WIDTH = 2500.0
 MAP_HEIGHT = 2500.0

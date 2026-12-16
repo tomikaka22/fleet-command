@@ -29,15 +29,15 @@ package {
     import flash.utils.ByteArray;
     import flash.utils.getTimer;
     import flash.utils.setTimeout;
-    import org.pocketfleet.filepicker.NativeFilePicker;
+    import org.fleetcommand.filepicker.NativeFilePicker;
 
     [SWF(width="800", height="480", backgroundColor="#13100d", frameRate="60")]
-    public class PocketFleetLauncher extends MovieClip {
+    public class FleetCommandLauncher extends MovieClip {
         [Embed(source="../build/app/icons/icon96_ui.png")]
         private static const LogoIconClass:Class;
 
         private static const CACHE_FILENAME:String = "stock_pocketfleet.swf";
-        private static const PREFS_NAME:String = "pf_launcher_v1";
+        private static const PREFS_NAME:String = "fleet_command_v1";
         private static const GAME_SO_NAME:String = "pfleet_data";
         private static const VW:Number = 412;
         private static const VH:Number = 860;
@@ -62,7 +62,7 @@ package {
         private var browseFile:File;
         private var nativePicker:NativeFilePicker;
 
-        public function PocketFleetLauncher() {
+        public function FleetCommandLauncher() {
             super();
             addEventListener(Event.ADDED_TO_STAGE, onAddedToStage);
         }
@@ -214,12 +214,12 @@ package {
                 var logo:Sprite = drawRoundRect(42, 42, 13, M3Theme.PRIMARY_CONTAINER);
                 logo.x = 20;
                 logo.y = 16;
-                logo.addChild(makeLabel("PF", 17, M3Theme.ON_PRIMARY_CONTAINER, true, 42, TextFormatAlign.CENTER, 0, 10));
+                logo.addChild(makeLabel("FC", 17, M3Theme.ON_PRIMARY_CONTAINER, true, 42, TextFormatAlign.CENTER, 0, 10));
                 app.addChild(logo);
             }
 
-            app.addChild(makeLabel("Pocket Fleet Launcher", 20, M3Theme.ON_SURFACE, true, 310, TextFormatAlign.LEFT, 74, 15));
-            app.addChild(makeLabel("v1.0.0  ·  64-bit arm64-v8a  ·  AGPL-3.0", 11, M3Theme.ON_SURFACE_VARIANT, false, 310, TextFormatAlign.LEFT, 74, 42));
+            app.addChild(makeLabel("Fleet Command", 20, M3Theme.ON_SURFACE, true, 310, TextFormatAlign.LEFT, 74, 15));
+            app.addChild(makeLabel("v1.0.1  ·  64-bit arm64-v8a  ·  AGPL-3.0", 11, M3Theme.ON_SURFACE_VARIANT, false, 310, TextFormatAlign.LEFT, 74, 42));
 
             var cached:Boolean = hasCachedSwf();
             var cf:File = getCacheFile();
@@ -433,7 +433,7 @@ package {
             app.addChild(statusLine);
 
             var launchBtn:Sprite = makeButton(
-                cached ? "LAUNCH POCKET FLEET" : "SELECT APK TO START",
+                cached ? "LAUNCH GAME" : "SELECT APK TO START",
                 372, 58, M3Theme.PRIMARY, M3Theme.ON_PRIMARY, 0,
                 cached ? onLaunchClick : onBrowseApk
             );
@@ -575,7 +575,7 @@ package {
             dlg.y = Math.round((sh - 320 * scale) * 0.5);
             scrim.addChild(dlg);
 
-            dlg.addChild(makeLabel("Launching Pocket Fleet...", 18, M3Theme.PRIMARY, true, 324, TextFormatAlign.LEFT, 20, 18));
+            dlg.addChild(makeLabel("Launching Fleet Command...", 18, M3Theme.PRIMARY, true, 324, TextFormatAlign.LEFT, 20, 18));
             var logBox:Sprite = drawRoundRect(324, 240, 14, M3Theme.SURFACE_LOW);
             logBox.x = 20;
             logBox.y = 56;

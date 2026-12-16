@@ -1,4 +1,4 @@
-"""Toggleable 36-knob balance & archival configuration for Pocket Fleet 1.5.7 server emulator.
+"""Toggleable 36-knob balance & archival configuration for Fleet Command (Pocket Fleet 1.5.7 emulator).
 
 Ships two factory baselines (both editable and extendable via data/presets.json & the M3 WebUI):
   - "custom"   : Tuned baseline (3x ship HP, 1.25x flight speed, 1.12x turn & weapon damage,

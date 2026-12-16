@@ -1,4 +1,4 @@
-"""Dynamic Multi-Server Manager & Editable Balance Presets for Pocket Fleet 1.5.7.
+"""Dynamic Multi-Server Manager & Editable Balance Presets for Fleet Command.
 
 Allows spinning up, stopping, restarting, deleting, and persisting any number of
 dedicated TCP match servers and editable balance presets live from the Material You WebUI.
@@ -16,7 +16,7 @@ from typing import Any, Callable, Optional
 
 from balance import BalanceConfig
 
-log = logging.getLogger("pocketfleet")
+log = logging.getLogger("fleetcommand")
 
 GAMETYPE_LABELS = {
     1: "Aerie Invasion",

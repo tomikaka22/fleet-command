@@ -1,16 +1,16 @@
 [Unit]
-Description=Pocket Fleet 1.5.7 Private Server Emulator
-Documentation=https://github.com/
+Description=Fleet Command — Private Server Emulator for Pocket Fleet 1.5.7
+Documentation=https://github.com/tomikaka22/fleet-command
 After=network-online.target
 Wants=network-online.target
 
 [Container]
-# Built locally via `podman build -t localhost/pocketfleet-server:latest -f Containerfile .`
-# Or swap to your published OCI registry image (e.g. ghcr.io/<user>/pocket-fleet-server:latest)
+# Built locally via `podman build -t localhost/fleet-command:latest -f Containerfile .`
+# Or swap to your published OCI registry image (e.g. ghcr.io/tomikaka22/fleet-command:latest)
 # and uncomment `AutoUpdate=registry` for automatic Podman updates.
-Image=localhost/pocketfleet-server:latest
+Image=localhost/fleet-command:latest
 # AutoUpdate=registry
-ContainerName=pocketfleet-server
+ContainerName=fleet-command
 NoNewPrivileges=true
 DropCapability=ALL
 
@@ -20,7 +20,7 @@ PublishPort=8480:8480/tcp
 PublishPort=8485-8490:8485-8490/tcp
 
 # Persistent named volume (SELinux :Z label for Fedora/RHEL)
-Volume=pocketfleet-data.volume:/data:Z
+Volume=fleet-command-data.volume:/data:Z
 
 # Leave PF_PUBLIC_HOST empty to auto-detect from HTTP Host header, or set LAN IP / domain:
 # Environment=PF_PUBLIC_HOST=192.168.1.100
