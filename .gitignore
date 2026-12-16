@@ -1,0 +1,42 @@
+# Runtime state & user databases (never commit)
+server/data/
+*.db
+*.db-wal
+*.db-shm
+.env
+logs/
+*.log
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Proprietary game binaries, extracted/decompiled assets, SDK toolchains & signing keys
+*.apk
+*.aab
+*.swf
+*.ane
+*.swc
+*.p12
+*.keystore
+*.jks
+extracted/
+decompiled_as3/
+decompiled_pcode/
+decompiled_anes/
+flashlib/
+tools/
+build64/app/
+build64/anes/
+build64/ane_tmp/
+build64/ane_stubs/
+
+# OS / IDE noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

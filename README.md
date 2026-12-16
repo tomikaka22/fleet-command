@@ -1,0 +1,176 @@
+# Pocket Fleet 1.5.7 — Private Server Emulator & 64-bit Android Patcher
+
+A self-hosted, zero-dependency Python 3 server emulator, intelligent AI fleet engine, Material You (M3) Admin WebUI, and native 64-bit (`arm64-v8a`, Android 15+) repackaging toolkit to revive the classic 2012 mobile multiplayer space shooter **Pocket Fleet (v1.5.7)**.
+
+> **Legal Notice:** This repository contains **only original server code, deployment manifests, and clean binary patcher scripts**. No original APK, SWF, artwork, audio, or copyrighted assets from Pocket Fleet are included. You must supply your own legally obtained `pocket-fleet1-5-7.apk`.
+
+---
+
+## Features
+
+- **Zero-Dependency Python 3 Server (`server/`):**
+  - Full HTTP API (`/api.php`, MD5-signed Coffee Pack responses, SQLite WAL persistence for accounts, stats, sessions, and free Shop expansions).
+  - Dynamic Lobby & Server XML (`/xml2/main.xml`, `/xml/pocketfleet.xml`, `/xml2/pocketfleet_lobby.xml`, `/crossdomain.xml`, `/health`).
+  - Real-time multi-server TCP Coffee Pack match engine supporting all game modes (**Team Match**, **Capture the Orb**, **Aerie Invasion**, **Dogfight**, **Beginner Match**, and the hidden **Benchmark Arena**).
+- **Objective-Playing AI Fleet (`server/ai_fleet.py`):**
+  - Bots spawn from motherships, fly lead-pursuit combat bursts, fire guided missiles, capture/return orbs, escort carriers, bombard enemy motherships, dock to repair, and drop pickups.
+  - Swept segment projectile hit detection and authentic `5010` mega-cannon Capture the Orb damage.
+- **Material You (M3) Admin WebUI (`http://<host>:8480/admin`):**
+  - **Multi-Server Manager:** Spin up, stop, restart, delete, and promote Quick Select TCP match servers live.
+  - **Addable & Editable Balance Presets (`data/presets.json`):** Ships with **Custom Balance** (`3x` ship HP, `1.25x` speed, `1.12x` turn & weapon damage, `13` bots, all unlocked) and **2012 Classic** (`1.0x` authentic 2012 stats, `8` bots, all unlocked). Create, edit, clone, or delete custom presets with live **Now → Preset** diff previews.
+  - **36 Live-Tunable Knobs:** Ship stats, weapon damage/cadence/overheat, AI fleet size & skill, mega-cannon damage, respawn timers, asteroids, room player caps, and account/shop progression.
+  - **Dynamic M3 Theming:** 4 color seeds + Light/Dark mode, responsive desktop nav rail & mobile bottom navigation bar, optional `PF_ADMIN_TOKEN` bearer auth.
+- **Native 64-bit Android Patcher (`build64/`):**
+  - Re-packages the 2012 32-bit AIR app onto a modern 64-bit `arm64-v8a` AIR runtime with pure-AS3 ANE stubs, configurable frame rate (`120 FPS` default), server URL redirection, shop/carousel fixes, enter-match countdown removal, and background audio suspend.
+
+---
+
+## Quick Start (OCI Containers)
+
+### 1. Docker Compose / Podman Compose (Recommended)
+
+```bash
+cp .env.example .env
+# Optional: edit .env to set PF_PUBLIC_HOST or PF_ADMIN_TOKEN
+
+docker compose up -d --build
+# or with Podman:
+podman compose up -d --build
+```
+
+Open the Admin WebUI at **`http://localhost:8480/admin`** (or `http://<server-ip>:8480/admin`).
+
+### 2. Rootless Podman + Systemd Quadlet (Fedora / RHEL / Linux)
+
+One-command install as your non-root user:
+
+```bash
+./deploy/quadlet/install-quadlet.sh
+```
+
+Or install manually:
+
+```bash
+podman build -t localhost/pocketfleet-server:latest -f Containerfile .
+
+mkdir -p ~/.config/containers/systemd
+cp deploy/quadlet/pocketfleet.container deploy/quadlet/pocketfleet-data.volume ~/.config/containers/systemd/
+
+# Optional: edit ~/.config/containers/systemd/pocketfleet.container to set PF_PUBLIC_HOST or PF_ADMIN_TOKEN
+systemctl --user daemon-reload
+systemctl --user start pocketfleet.service
+systemctl --user status pocketfleet.service
+
+# Keep the rootless service running after logout:
+loginctl enable-linger "$USER"
+```
+
+Open firewall ports on Fedora (`firewalld`):
+
+```bash
+sudo firewall-cmd --permanent --add-port=8480/tcp --add-port=8485-8490/tcp
+sudo firewall-cmd --reload
+```
+
+### 3. Plain OCI Run (`podman run` / `docker run`)
+
+```bash
+podman build -t pocketfleet-server:1.0.0 -f Containerfile .
+podman run -d --name pocketfleet-server \
+  --restart unless-stopped \
+  --security-opt no-new-privileges:true \
+  --cap-drop ALL \
+  -p 8480:8480/tcp \
+  -p 8485-8490:8485-8490/tcp \
+  -v pocketfleet-data:/data:Z \
+  -e PF_PUBLIC_HOST=192.168.1.50 \
+  pocketfleet-server:1.0.0
+```
+
+*(For Docker on non-SELinux hosts, drop `:Z` from the volume flag.)*
+
+### 4. Bare-Metal Python (No Container)
+
+Requires **Python 3.10+** (standard library only, no `pip install` needed):
+
+```bash
+python3 server/pf_server.py
+```
+
+---
+
+## Configuration (Environment Variables)
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `PF_BIND_HOST` | `0.0.0.0` | Network interface for HTTP and TCP listeners |
+| `PF_PUBLIC_HOST` | *(auto)* | Public IP/hostname advertised in XML (auto-detected from HTTP `Host` header if empty) |
+| `PF_HTTP_PORT` | `8480` | HTTP API, Lobby XML, `/health`, and Admin WebUI port |
+| `PF_GAME_PORT` | `8485` | Primary Quick-Select TCP match server port (Custom Balance) |
+| `PF_ARCHIVAL_GAME_PORT` | `8486` | Secondary 2012 Classic TCP match server port (`0` disables on first boot) |
+| `PF_ARCHIVAL_RI_DELAY_MS` | `35` | Room-list RI sort delay for non-Quick-Select servers (no gameplay lag) |
+| `PF_DATA_DIR` | `./data` | Persistent directory for `pocketfleet.db`, `servers.json`, and `presets.json` |
+| `PF_ADMIN_TOKEN` | *(empty)* | Optional bearer token protecting `/api/admin/*` and the Admin WebUI |
+| `PF_UNLOCK_EXPANSIONS` | `1` | Pre-activate all expansion packs for all accounts by default |
+| `PF_STARTING_KP` | `0` | Starting Kill Points for newly registered accounts |
+| `PF_AUTO_REGISTER` | `0` | Auto-create accounts on login if username does not exist |
+| `PF_LOG_LEVEL` | `INFO` | Log verbosity (`DEBUG`, `INFO`, `WARNING`, `ERROR`) |
+
+> **Ports:** `8480/tcp` serves HTTP + WebUI. `8485-8490/tcp` reserves slots for the two default servers (`8485`, `8486`) plus up to 4 additional servers spun up dynamically in the Admin WebUI.
+
+---
+
+## Building the 64-bit Android APK (`build64/`)
+
+To point Pocket Fleet 1.5.7 at your server and run natively on modern 64-bit-only Android devices (Android 14/15/16+):
+
+1. Place your legally obtained `pocket-fleet1-5-7.apk` in the repository root and extract its assets into `extracted/`.
+2. Ensure JDK 17, Android SDK, and Adobe AIR SDK are present under `tools/` (or run `./build64/fetch_airsdk_and_build_apk.sh` after preparing stubs).
+3. Rebuild the patched 64-bit APK pointed at your server's LAN IP or domain:
+   ```bash
+   ./build64/rebuild_apk.sh 192.168.1.50 8480
+   ```
+   Optional environment variables:
+   - `PF_FPS=120` (default `120`; set `60` for classic frame pacing).
+   - Pass `--archival` to `build64/patch_swf_url.py` to preserve the original 9-second enter-match countdown.
+4. For local USB testing with `adb reverse`:
+   ```bash
+   ./build64/rebuild_apk.sh 127.0.0.1 8480
+   ./start_adb_test.sh
+   ```
+
+---
+
+## Running Tests
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+---
+
+## Repository Layout
+
+```text
+.
+├── Containerfile                 # OCI container image (Podman / Docker / GHCR)
+├── compose.yaml                  # Docker Compose & Podman Compose stack
+├── .env.example                  # Sample environment configuration
+├── deploy/quadlet/               # Rootless Podman systemd Quadlet units & installer
+├── server/
+│   ├── pf_server.py              # HTTP API, Lobby XML, SQLite WAL DB & TCP match server
+│   ├── server_manager.py         # Multi-server lifecycle & editable presets (presets.json)
+│   ├── balance.py                # 36-knob BalanceConfig & presets
+│   ├── ai_fleet.py               # Server-side AI fleet, physics, combat & objectives
+│   ├── game_data.py              # Ship/weapon tables & client config generator
+│   ├── admin_ui.py               # Self-contained Material You (M3) Admin WebUI
+│   ├── Containerfile             # Standalone server-context Containerfile
+│   └── quadlet/                  # Quadlet unit mirror
+├── build64/                      # 64-bit Android SWF patcher & AIR packaging scripts
+├── tests/                        # Automated unit & integration test suite
+└── .github/workflows/ci.yml      # CI tests + OCI container build & GHCR publish workflow
+```
+
+## License
+
+[MIT](LICENSE)

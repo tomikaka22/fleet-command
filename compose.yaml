@@ -1,0 +1,43 @@
+# Pocket Fleet 1.5.7 Private Server Emulator — OCI Compose (Docker Compose & Podman Compose)
+# Usage:
+#   cp .env.example .env   # optional: set PF_PUBLIC_HOST / PF_ADMIN_TOKEN
+#   docker compose up -d --build
+#   # or: podman compose up -d --build
+
+services:
+  pocketfleet:
+    build:
+      context: .
+      dockerfile: Containerfile
+    # To pull a prebuilt image from GHCR instead of building locally, comment out `build:` above
+    # and uncomment `image:` below with your GitHub org/username:
+    # image: ghcr.io/<your-github-user>/pocket-fleet-server:latest
+    container_name: pocketfleet-server
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      # HTTP API, Lobby XML & Material You Admin WebUI (http://<host>:8480/admin)
+      - "${PF_HTTP_PORT:-8480}:${PF_HTTP_PORT:-8480}/tcp"
+      # TCP Match Server Pool (8485 Custom Balance, 8486 2012 Classic, 8487-8490 WebUI-managed servers)
+      - "8485-8490:8485-8490/tcp"
+    environment:
+      PF_BIND_HOST: "0.0.0.0"
+      PF_PUBLIC_HOST: "${PF_PUBLIC_HOST:-}"
+      PF_HTTP_PORT: "${PF_HTTP_PORT:-8480}"
+      PF_GAME_PORT: "${PF_GAME_PORT:-8485}"
+      PF_ARCHIVAL_GAME_PORT: "${PF_ARCHIVAL_GAME_PORT:-8486}"
+      PF_ARCHIVAL_RI_DELAY_MS: "${PF_ARCHIVAL_RI_DELAY_MS:-35}"
+      PF_DATA_DIR: "/data"
+      PF_ADMIN_TOKEN: "${PF_ADMIN_TOKEN:-}"
+      PF_UNLOCK_EXPANSIONS: "${PF_UNLOCK_EXPANSIONS:-1}"
+      PF_STARTING_KP: "${PF_STARTING_KP:-0}"
+      PF_AUTO_REGISTER: "${PF_AUTO_REGISTER:-0}"
+      PF_LOG_LEVEL: "${PF_LOG_LEVEL:-INFO}"
+    volumes:
+      - pocketfleet-data:/data
+
+volumes:
+  pocketfleet-data:

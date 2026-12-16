@@ -1,0 +1,38 @@
+[Unit]
+Description=Pocket Fleet 1.5.7 Private Server Emulator
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=localhost/pocketfleet-server:latest
+# AutoUpdate=registry
+ContainerName=pocketfleet-server
+NoNewPrivileges=true
+DropCapability=ALL
+PublishPort=8480:8480/tcp
+PublishPort=8485-8490:8485-8490/tcp
+Volume=pocketfleet-data.volume:/data:Z
+# Environment=PF_PUBLIC_HOST=192.168.1.100
+# Environment=PF_ADMIN_TOKEN=change-me-to-a-strong-secret
+Environment=PF_HTTP_PORT=8480
+Environment=PF_GAME_PORT=8485
+Environment=PF_ARCHIVAL_GAME_PORT=8486
+Environment=PF_ARCHIVAL_RI_DELAY_MS=35
+Environment=PF_UNLOCK_EXPANSIONS=1
+Environment=PF_STARTING_KP=0
+Environment=PF_AUTO_REGISTER=0
+Environment=PF_LOG_LEVEL=INFO
+
+HealthCmd=python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8480/health', timeout=3)"
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=5s
+
+[Service]
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

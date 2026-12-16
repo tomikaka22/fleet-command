@@ -1,0 +1,50 @@
+[Unit]
+Description=Pocket Fleet 1.5.7 Private Server Emulator
+Documentation=https://github.com/
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+# Built locally via `podman build -t localhost/pocketfleet-server:latest -f Containerfile .`
+# Or swap to your published OCI registry image (e.g. ghcr.io/<user>/pocket-fleet-server:latest)
+# and uncomment `AutoUpdate=registry` for automatic Podman updates.
+Image=localhost/pocketfleet-server:latest
+# AutoUpdate=registry
+ContainerName=pocketfleet-server
+NoNewPrivileges=true
+DropCapability=ALL
+
+# HTTP API, Lobby XML & Material You Admin WebUI
+PublishPort=8480:8480/tcp
+# TCP Match Server pool (8485 Custom Balance, 8486 2012 Classic, 8487-8490 extra WebUI servers)
+PublishPort=8485-8490:8485-8490/tcp
+
+# Persistent named volume (SELinux :Z label for Fedora/RHEL)
+Volume=pocketfleet-data.volume:/data:Z
+
+# Leave PF_PUBLIC_HOST empty to auto-detect from HTTP Host header, or set LAN IP / domain:
+# Environment=PF_PUBLIC_HOST=192.168.1.100
+# Protect the Admin WebUI on public servers with a strong token:
+# Environment=PF_ADMIN_TOKEN=change-me-to-a-strong-secret
+Environment=PF_HTTP_PORT=8480
+Environment=PF_GAME_PORT=8485
+Environment=PF_ARCHIVAL_GAME_PORT=8486
+Environment=PF_ARCHIVAL_RI_DELAY_MS=35
+Environment=PF_UNLOCK_EXPANSIONS=1
+Environment=PF_STARTING_KP=0
+Environment=PF_AUTO_REGISTER=0
+Environment=PF_LOG_LEVEL=INFO
+
+HealthCmd=python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8480/health', timeout=3)"
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=5s
+
+[Service]
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target
