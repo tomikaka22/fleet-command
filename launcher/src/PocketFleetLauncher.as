@@ -29,6 +29,7 @@ package {
     import flash.utils.ByteArray;
     import flash.utils.getTimer;
     import flash.utils.setTimeout;
+    import org.pocketfleet.filepicker.NativeFilePicker;
 
     [SWF(width="412", height="840", backgroundColor="#13100d", frameRate="60")]
     public class PocketFleetLauncher extends MovieClip {
@@ -53,6 +54,7 @@ package {
         private var gameLoader:Loader;
         private var isLaunching:Boolean = false;
         private var browseFile:File;
+        private var nativePicker:NativeFilePicker;
 
         public function PocketFleetLauncher() {
             super();
@@ -69,6 +71,7 @@ package {
             stage.addEventListener(Event.RESIZE, onStageResize);
 
             loadPrefs();
+            nativePicker = new NativeFilePicker();
             setupBackgroundAudioGuard();
             buildUI();
         }
@@ -328,8 +331,29 @@ package {
         private function onBrowseApk(e:MouseEvent):void {
             syncUrlInput();
             savePrefs();
+            if (statusLine) statusLine.text = "Opening Android file picker...";
+            var destPath:String = getCacheFile().nativePath;
+
+            if (nativePicker && nativePicker.isSupported) {
+                var started:Boolean = nativePicker.pickGameApk(
+                    destPath,
+                    function(bytesWritten:String):void {
+                        var mb:String = (Number(bytesWritten) / (1024 * 1024)).toFixed(1);
+                        buildUI("Imported pocketfleet.swf (" + mb + " MB). Tap PATCH & LAUNCH!");
+                    },
+                    function():void {
+                        if (statusLine) statusLine.text = "File selection cancelled.";
+                    },
+                    function(errMsg:String):void {
+                        buildUI("Import failed: " + errMsg);
+                    }
+                );
+                if (started) return;
+            }
+
+            // Desktop / fallback path using File.documentsDirectory (non-null path)
             try {
-                browseFile = new File();
+                browseFile = File.documentsDirectory;
                 browseFile.addEventListener(Event.SELECT, onFileSelected);
                 browseFile.addEventListener(Event.CANCEL, function(ev:Event):void {
                     if (statusLine) statusLine.text = "File selection cancelled.";
@@ -558,7 +582,7 @@ package {
             var tf:TextField = makeLabel(label, h >= 50 ? 15 : 12, fg, true, w - 10, TextFormatAlign.CENTER, 5, 0);
             tf.y = Math.round((h - tf.textHeight) * 0.5) - 2;
             sp.addChild(tf);
-            sp.addEventListener(MouseEvent.CLICK, onClick);
+            sp.addEventListener(MouseEvent.MOUSE_UP, onClick);
             return sp;
         }
 
@@ -593,7 +617,7 @@ package {
                 track.graphics.endFill();
             }
             row.addChild(track);
-            row.addEventListener(MouseEvent.CLICK, function(ev:MouseEvent):void { onToggle(); });
+            row.addEventListener(MouseEvent.MOUSE_UP, function(ev:MouseEvent):void { onToggle(); });
             return row;
         }
     }

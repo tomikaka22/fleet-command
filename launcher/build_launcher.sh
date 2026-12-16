@@ -59,12 +59,47 @@ for ext_dir in "$WORK/stubs"/*; do
     -platform default -C "$tmp/stage" library.swf
 done
 
+echo "=== 2b. Building native Android 15 SAF FilePicker ANE ==="
+FP_SRC="$LAUNCHER/filepicker_ane"
+FP_TMP="$WORK/ane_tmp/org.pocketfleet.filepicker"
+rm -rf "$FP_TMP"
+mkdir -p "$FP_TMP/classes" "$FP_TMP/android" "$FP_TMP/default"
+
+ANDROID_JAR=$(ls "$ANDROID_HOME"/platforms/android-*/android.jar | sort -V | tail -n 1)
+FRE_JAR="$AIR_SDK/lib/android/FlashRuntimeExtensions.jar"
+"$JAVA_HOME/bin/javac" --release 8 -cp "$ANDROID_JAR:$FRE_JAR" -d "$FP_TMP/classes" \
+  "$FP_SRC/java/org/pocketfleet/filepicker/"*.java
+"$JAVA_HOME/bin/jar" cf "$FP_TMP/android/libfilepicker.jar" -C "$FP_TMP/classes" .
+
+"$COMPC" \
+  -source-path "$FP_SRC/as3" \
+  -include-sources "$FP_SRC/as3" \
+  -external-library-path "$AIRGLOBAL" \
+  -swf-version 27 \
+  -output "$FP_TMP/filepicker.swc" >/dev/null
+unzip -q -o "$FP_TMP/filepicker.swc" library.swf -d "$FP_TMP/android"
+unzip -q -o "$FP_TMP/filepicker.swc" library.swf -d "$FP_TMP/default"
+
+python3 -c "
+p = '$FP_SRC/extension.xml'
+txt = open(p).read()
+import re
+txt = re.sub(r'http://ns\.adobe\.com/air/extension/[0-9.]+', 'http://ns.adobe.com/air/extension/$AIR_VER', txt)
+open('$FP_TMP/extension.xml', 'w').write(txt)
+"
+"$AIR_SDK/bin/adt" -package -target ane "$WORK/anes/org.pocketfleet.filepicker.ane" \
+  "$FP_TMP/extension.xml" \
+  -swc "$FP_TMP/filepicker.swc" \
+  -platform Android-ARM64 -C "$FP_TMP/android" library.swf libfilepicker.jar \
+  -platform default -C "$FP_TMP/default" library.swf
+
 echo "=== 3. Generating original Pocket Fleet Orange M3 icons ==="
 python3 "$LAUNCHER/generate_icons.py" "$WORK/app/icons"
 
 echo "=== 4. Compiling PocketFleetManager.swf ==="
 "$MXMLC" \
   -source-path "$LAUNCHER/src" \
+  -external-library-path+="$FP_TMP/filepicker.swc" \
   -swf-version 27 \
   -output "$WORK/app/PocketFleetManager.swf" \
   "$LAUNCHER/src/PocketFleetLauncher.as"
@@ -106,11 +141,14 @@ cat > "$WORK/app/application.xml" <<EOF
         <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
         <uses-permission android:name="android.permission.VIBRATE"/>
         <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
-        <application android:usesCleartextTraffic="true" android:hardwareAccelerated="true"/>
+        <application android:usesCleartextTraffic="true" android:hardwareAccelerated="true">
+          <activity android:name="org.pocketfleet.filepicker.PickerActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:exported="false"/>
+        </application>
       </manifest>
     ]]></manifestAdditions>
   </android>
   <extensions>
+    <extensionID>org.pocketfleet.filepicker</extensionID>
     <extensionID>com.adobe.Vibration</extensionID>
     <extensionID>com.milkmangames.extensions.AndroidIAB</extensionID>
     <extensionID>com.tapfortap.ane</extensionID>
