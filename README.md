@@ -2,7 +2,7 @@
   <img src="launcher/assets/logo.png" width="112" alt="Fleet Command Logo" />
 </p>
 
-# Fleet Command
+# Server emulator for Pocket Fleet.
 
 Private server emulator, AI bots, web admin panel, and 64-bit (`arm64-v8a`) Android launcher for **Pocket Fleet (v1.5.7)**.
 **Entirely vibecoded with Google Antigravity.** 
