@@ -139,11 +139,6 @@ ADMIN_HTML = r"""<!DOCTYPE html>
     padding: 12px 24px;
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
   }
-  .top-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .top-logo {
-    width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; display: block;
-    box-shadow: 0 2px 10px rgba(255, 159, 46, 0.24);
-  }
   .top-title h1 { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.2px; }
   .top-title .sub { font-size: 12px; color: var(--md-on-surface-variant); margin-top: 2px; }
   .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -587,12 +582,9 @@ ADMIN_HTML = r"""<!DOCTYPE html>
   <div class="main-col">
     <!-- M3 Top App Bar -->
     <header class="top-bar">
-      <div class="top-brand">
-        <img class="top-logo" src="__PF_LOGO_URI__" alt="Pocket Fleet" />
-        <div class="top-title">
-          <h1>Pocket Fleet Command</h1>
-          <div class="sub" id="server-endpoints">Connecting to server...</div>
-        </div>
+      <div class="top-title">
+        <h1>Pocket Fleet Command</h1>
+        <div class="sub" id="server-endpoints">Connecting to server...</div>
       </div>
       <div class="top-actions">
         <span class="chip" id="conn-chip"><span class="status-dot" id="conn-dot"></span><span id="conn-text">Online</span></span>
