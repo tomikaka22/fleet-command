@@ -1514,11 +1514,22 @@ class PocketFleetHTTPServer:
             return HTTPStatus.OK, "application/xml", xml
 
         if path == "/xml2/main.xml":
+            proto = headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+            if proto in ("http", "https"):
+                raw_host = headers.get("x-forwarded-host", headers.get("host", "")).split(",")[0].strip()
+                explicit_port = ""
+                if ":" in raw_host and not raw_host.endswith("]"):
+                    p = raw_host.rsplit(":", 1)[1].strip()
+                    if p.isdigit() and not ((proto == "http" and p == "80") or (proto == "https" and p == "443")):
+                        explicit_port = f":{p}"
+                base_url = f"{proto}://{host}{explicit_port}"
+            else:
+                base_url = f"http://{host}:{self.http_port}"
             xml = (
-                f'<setup apiurl="http://{host}:{self.http_port}/api.php" '
-                f'serverxml="http://{host}:{self.http_port}/xml/" />\n'
+                f'<setup apiurl="{base_url}/api.php" '
+                f'serverxml="{base_url}/xml/" />\n'
             ).encode("utf-8")
-            log.info("HTTP: 200 %s (host=%s)", path, host)
+            log.info("HTTP: 200 %s (base=%s)", path, base_url)
             return HTTPStatus.OK, "application/xml", xml
 
         if path == "/xml2/pocketfleet_lobby.xml":
