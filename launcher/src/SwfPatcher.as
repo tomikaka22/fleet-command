@@ -12,15 +12,10 @@ package {
             stockSwf:ByteArray,
             baseUrl:String,
             fps:int = 120,
-            archival:Boolean = false,
             skipCountdown:Boolean = true
         ):ByteArray {
             if (stockSwf == null || stockSwf.length < 32) {
                 throw new Error("Invalid stock SWF buffer.");
-            }
-            if (archival) {
-                fps = 23;
-                skipCountdown = false;
             }
             if (fps < 1) fps = 23;
             if (fps > 120) fps = 120;
@@ -98,14 +93,13 @@ package {
                     abc = strRes.abc as ByteArray;
                     patchedUrls += int(strRes.count);
 
-                    if (!archival) {
+                    if (fps > 23) {
                         patchHighFps(abc, fps);
-                        patchPickups(abc);
-                        patchSlingshot(abc, 10, 42);
                     }
                     if (skipCountdown) {
                         patchEnterMatchDelay(abc);
                     }
+                    patchPickups(abc);
                     patchShop(abc);
                     patchSelectionMenu(abc);
                     patchBackgroundAudio(abc);
@@ -280,10 +274,7 @@ package {
         }
 
         private static function patchPickups(abc:ByteArray):void {
-            replaceExact(abc, hexToBytes("d0245068b23cd2124bedff"), hexToBytes("d0247d68b23cd2124bedff"), "pickup_catch_dist");
-            replaceExact(abc, hexToBytes("d025904e68da2bd212330600"), hexToBytes("d025807d68da2bd212330600"), "pickup_timeout");
-            replaceExact(abc, hexToBytes("d025e80768d712d212d10200"), hexToBytes("d025800168d712d212d10200"), "pickup_pause");
-
+            // Direct magnetic pull at original 80px catch radius & original 10s timeout
             var oldBp:ByteArray = hexToBytes(
                 "d02c8e0cd066e616a02cb70ba066ca262400af2a120a000029d066f01c66e12f27ab12bb0000" +
                 "d02c8e0cd066e616a02cb20fa066ca262c0114a5000065016c0166ef062400ab2a1221000029" +
@@ -295,25 +286,13 @@ package {
             var newBp:ByteArray = hexToBytes(
                 "d02c8e0cd066e616a02cb70ba066ca262400af12ca0000" +
                 "65016c0166ef06240014bd0000" +
-                "d0d0d066e61646f13d0166b82fd0d066e61646f13d0166d51265016c0166922566b82f65016c0166922566d51225870146ce120512850000" +
+                "d0d0d066e61646f13d0166b82fd0d066e61646f13d0166d51265016c0166922566b82f65016c0166922566d51224500246ce120512850000" +
                 "65016c01d066e61661ef06" +
                 "65016c015dc42f46c42f005dfb3d25882746fb3d01a061c637" +
                 "d02c8b19d066e616a02cb827a065016c01669a17a068f32e"
             );
             padBytes(newBp, 225, 0x02);
             replaceExact(abc, oldBp, newBp, "run_bonus_packs");
-        }
-
-        private static function patchSlingshot(abc:ByteArray, launchMin:int, launchMaxAdd:int):void {
-            var newMin:ByteArray = hexToBytes("d024");
-            newMin.writeByte(launchMin);
-            newMin.writeBytes(hexToBytes("68d30cd212af0a00"));
-            replaceExact(abc, hexToBytes("d0240868d30cd212af0a00"), newMin, "slingshot_min");
-
-            var newAdd:ByteArray = hexToBytes("d024");
-            newAdd.writeByte(launchMaxAdd);
-            newAdd.writeBytes(hexToBytes("68c43cd112850800"));
-            replaceExact(abc, hexToBytes("d0240c68c43cd112850800"), newAdd, "slingshot_max_add");
         }
 
         private static function patchEnterMatchDelay(abc:ByteArray):void {

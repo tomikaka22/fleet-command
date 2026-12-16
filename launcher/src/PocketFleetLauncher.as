@@ -39,7 +39,6 @@ package {
         private var serverUrl:String = "http://127.0.0.1:8480";
         private var recentUrls:Array = ["http://127.0.0.1:8480"];
         private var selectedFps:int = 120;
-        private var archivalMode:Boolean = false;
         private var skipCountdown:Boolean = true;
 
         private var uiRoot:Sprite;
@@ -75,7 +74,6 @@ package {
                 if (d.serverUrl) serverUrl = String(d.serverUrl);
                 if (d.recentUrls is Array && d.recentUrls.length > 0) recentUrls = d.recentUrls;
                 if (d.fps) selectedFps = int(d.fps);
-                if (d.archival !== undefined) archivalMode = Boolean(d.archival);
                 if (d.skipCountdown !== undefined) skipCountdown = Boolean(d.skipCountdown);
             } catch (err:Error) {
                 theme = M3Theme.getTheme("teal");
@@ -89,7 +87,6 @@ package {
                 prefs.data.serverUrl = serverUrl;
                 prefs.data.recentUrls = recentUrls;
                 prefs.data.fps = selectedFps;
-                prefs.data.archival = archivalMode;
                 prefs.data.skipCountdown = skipCountdown;
                 prefs.flush();
             } catch (err:Error) {}
@@ -320,12 +317,12 @@ package {
             }
 
             // Frame Rate Segmented Control
-            rightCard.addChild(makeLabel("Frame Rate", 12, theme.onSurfaceVariant, true, 200, TextFormatAlign.LEFT, 22, 202));
+            rightCard.addChild(makeLabel("Frame Rate", 12, theme.onSurfaceVariant, true, 200, TextFormatAlign.LEFT, 22, 206));
             var fpsOpts:Array = [120, 60, 23];
             var segW:Number = 122;
             for (var fi:int = 0; fi < fpsOpts.length; fi++) {
                 var fVal:int = int(fpsOpts[fi]);
-                var isAct:Boolean = (!archivalMode && selectedFps == fVal) || (archivalMode && fVal == 23);
+                var isAct:Boolean = (selectedFps == fVal);
                 var fLbl:String = fVal == 23 ? "23 FPS (2012)" : (fVal + " FPS");
                 var fBtn:Sprite = makeButton(
                     fLbl, segW, 38,
@@ -336,55 +333,36 @@ package {
                         return function(ev:MouseEvent):void {
                             serverUrl = urlInput.text;
                             selectedFps = fv;
-                            if (fv > 23) archivalMode = false;
                             savePrefs();
                             buildUI();
                         };
                     })(fVal)
                 );
                 fBtn.x = 22 + fi * (segW + 8);
-                fBtn.y = 224;
+                fBtn.y = 228;
                 rightCard.addChild(fBtn);
             }
 
-            // M3 Switches
+            // M3 Switch
             var sw1:Sprite = makeSwitchRow(
                 "Skip 9s Match Countdown",
                 "Enter match rooms immediately (1ms vs 9000ms)",
-                skipCountdown && !archivalMode,
+                skipCountdown,
                 function():void {
                     serverUrl = urlInput.text;
                     skipCountdown = !skipCountdown;
-                    if (skipCountdown) archivalMode = false;
                     savePrefs();
                     buildUI();
                 }
             );
             sw1.x = 22;
-            sw1.y = 280;
+            sw1.y = 292;
             rightCard.addChild(sw1);
 
-            var sw2:Sprite = makeSwitchRow(
-                "2012 Archival Client Mode",
-                "Original 23 FPS, pickup radius & launch slingshot",
-                archivalMode,
-                function():void {
-                    serverUrl = urlInput.text;
-                    archivalMode = !archivalMode;
-                    if (archivalMode) {
-                        selectedFps = 23;
-                        skipCountdown = false;
-                    } else if (selectedFps <= 23) {
-                        selectedFps = 120;
-                        skipCountdown = true;
-                    }
-                    savePrefs();
-                    buildUI();
-                }
-            );
-            sw2.x = 22;
-            sw2.y = 338;
-            rightCard.addChild(sw2);
+            rightCard.addChild(makeLabel(
+                "All ship, weapon, bot & room rules are configured live on the server.",
+                11, theme.onSurfaceVariant, false, 382, TextFormatAlign.LEFT, 22, 356
+            ));
         }
 
         private function setStatus(msg:String):void {
@@ -507,7 +485,7 @@ package {
             savePrefs();
 
             isLaunching = true;
-            setStatus("Patching SWF for " + serverUrl + " (" + (archivalMode ? "2012 Archival" : selectedFps + " FPS") + ")...");
+            setStatus("Patching SWF for " + serverUrl + " (" + selectedFps + " FPS)...");
 
             setTimeout(function():void {
                 try {
@@ -518,7 +496,7 @@ package {
                     fs.readBytes(stock, 0, fs.bytesAvailable);
                     fs.close();
 
-                    var patched:ByteArray = SwfPatcher.patch(stock, serverUrl, selectedFps, archivalMode, skipCountdown);
+                    var patched:ByteArray = SwfPatcher.patch(stock, serverUrl, selectedFps, skipCountdown);
                     var dt:int = getTimer() - t0;
                     setStatus("Patched in " + dt + "ms! Starting 64-bit runtime...");
 
@@ -543,7 +521,7 @@ package {
             stage.color = 0x000000;
             stage.scaleMode = StageScaleMode.SHOW_ALL;
             stage.align = "";
-            stage.frameRate = archivalMode ? 23 : selectedFps;
+            stage.frameRate = selectedFps;
             try {
                 NativeApplication.nativeApplication.systemIdleMode = SystemIdleMode.KEEP_AWAKE;
             } catch (err:Error) {}

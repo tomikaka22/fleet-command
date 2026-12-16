@@ -22,7 +22,7 @@ A self-hosted, zero-dependency Python 3 server emulator, objective-playing AI fl
   - **Dynamic M3 Theming:** 4 color seeds + Light/Dark mode, responsive desktop nav rail & mobile bottom navigation bar, optional `PF_ADMIN_TOKEN` bearer auth.
 - **Material You (M3) 64-bit Mobile Launcher (`launcher/`):**
   - Clean-room 64-bit (`arm64-v8a`, Android 15+) Android launcher app built with 4 Material You dynamic color themes matching the Admin WebUI—contains **zero** Pocket Fleet assets.
-  - Users pick their own `pocket-fleet1-5-7.apk` once on their phone, enter any server URL (with live `/health` ping), toggle `120 FPS` / `60 FPS` / `2012 Archival` and match countdown skip, and launch directly in-app with on-device SWF patching.
+  - Users pick their own `pocket-fleet1-5-7.apk` once on their phone, enter any server URL (with live `/health` ping), choose `120 / 60 / 23 FPS` and match countdown skip, and launch directly in-app with on-device SWF patching.
 - **Native 64-bit Standalone APK Patcher (`build64/`):**
   - Optional PC build pipeline using 100% clean-room pure-AS3 ANE stubs (`prepare_stubs.py`) and `patch_swf_url.py` if you prefer baking a standalone single-server APK.
 
@@ -135,7 +135,7 @@ Mobile users don't need a PC or APK rebuilds to switch servers or tweak FPS:
 2. **On your Android phone:**
    - Install `PocketFleetLauncher-arm64.apk`.
    - Tap **Select `pocket-fleet1-5-7.apk`** and pick your own legally obtained original APK (extracted & cached locally on-device once — nothing is uploaded).
-   - Enter your server address (e.g. `http://192.168.1.50:8480`), tap **Ping** to verify connectivity, choose **120 / 60 / 23 FPS** or **2012 Archival Mode**, and tap **LAUNCH POCKET FLEET**.
+   - Enter your server address (e.g. `http://192.168.1.50:8480`), tap **Ping** to verify connectivity, choose **120 / 60 / 23 FPS** and countdown skip, and tap **LAUNCH POCKET FLEET**.
 
 ### Optional: Standalone Single-Server APK (`build64/`)
 

@@ -88,27 +88,9 @@ def patch_abc_high_fps(abc: bytes, fps: int) -> bytes:
 
 
 def patch_abc_pickups(abc: bytes) -> bytes:
-    """Make bonus pack pickups trigger direct magnetic pull immediately on proximity."""
-    # bonus_pack_catch_distance: pushbyte 80 (0x50) -> pushbyte 125 (0x7d)
-    old_catch = bytes.fromhex("d0245068b23cd2124bedff")
-    new_catch = bytes.fromhex("d0247d68b23cd2124bedff")
-    assert abc.count(old_catch) == 1, f"Expected 1 bonus_pack_catch_distance, found {abc.count(old_catch)}"
-    abc = abc.replace(old_catch, new_catch, 1)
-
-    # bonus_pack_timeout: pushshort 10000 (0x90 0x4e) -> pushshort 16000 (0x80 0x7d)
-    old_timeout = bytes.fromhex("d025904e68da2bd212330600")
-    new_timeout = bytes.fromhex("d025807d68da2bd212330600")
-    assert abc.count(old_timeout) == 1, f"Expected 1 bonus_pack_timeout, found {abc.count(old_timeout)}"
-    abc = abc.replace(old_timeout, new_timeout, 1)
-
-    # bonus_pack_pause_after_spawn: pushshort 1000 (0xe8 0x07) -> pushshort 128 (0x80 0x01)
-    old_pause = bytes.fromhex("d025e80768d712d212d10200")
-    new_pause = bytes.fromhex("d025800168d712d212d10200")
-    assert abc.count(old_pause) == 1, f"Expected 1 bonus_pack_pause_after_spawn, found {abc.count(old_pause)}"
-    abc = abc.replace(old_pause, new_pause, 1)
-
+    """Fix bonus pack pickups so magnetic pull triggers reliably at the original 80px catch radius."""
     # Direct magnetic pull inside run_bonus_packs (225B -> 225B):
-    # Checks pl{plid}hp > 0 && being_pulled == 0 && check_quick_collision(..., 135),
+    # Checks pl{plid}hp > 0 && being_pulled == 0 && check_quick_collision(..., 80),
     # then directly sets being_pulled = plid, pull_timer = getTimer() + 5000, and syncs pull_bp.
     old_run_bp = bytes.fromhex(
         "d02c8e0cd066e616a02cb70ba066ca262400af2a120a000029d066f01c66e12f27ab12bb0000"
@@ -121,7 +103,7 @@ def patch_abc_pickups(abc: bytes) -> bytes:
     new_run_bp = bytes.fromhex(
         "d02c8e0cd066e616a02cb70ba066ca262400af12ca0000"
         "65016c0166ef06240014bd0000"
-        "d0d0d066e61646f13d0166b82fd0d066e61646f13d0166d51265016c0166922566b82f65016c0166922566d51225870146ce120512850000"
+        "d0d0d066e61646f13d0166b82fd0d066e61646f13d0166d51265016c0166922566b82f65016c0166922566d51224500246ce120512850000"
         "65016c01d066e61661ef06"
         "65016c015dc42f46c42f005dfb3d25882746fb3d01a061c637"
         "d02c8b19d066e616a02cb827a065016c01669a17a068f32e"
@@ -130,7 +112,7 @@ def patch_abc_pickups(abc: bytes) -> bytes:
     assert abc.count(old_run_bp) == 1, f"Expected 1 run_bonus_packs catch slice, found {abc.count(old_run_bp)}"
     abc = abc.replace(old_run_bp, new_run_bp, 1)
 
-    print("  Patched pickups: direct magnetic pull (radius 135px), timeout 16s")
+    print("  Patched pickups: direct magnetic pull (original 80px radius & 10s timeout)")
     return abc
 
 
@@ -295,27 +277,6 @@ def patch_abc_selection_menu(abc: bytes) -> bytes:
     return abc
 
 
-def patch_abc_slingshot(abc: bytes, launch_min: int = 10, launch_max_add: int = 42) -> bytes:
-    """Tune mothership launch slingshot impulse (original archival values: min=8, max_add=12)."""
-    launch_min = max(1, min(127, launch_min))
-    launch_max_add = max(1, min(127, launch_max_add))
-    if launch_min == 8 and launch_max_add == 12:
-        return abc
-
-    old_min = bytes.fromhex("d0240868d30cd212af0a00")
-    new_min = bytes.fromhex("d024") + bytes([launch_min]) + bytes.fromhex("68d30cd212af0a00")
-    assert abc.count(old_min) == 1, f"Expected 1 dock_launch_speed_min, found {abc.count(old_min)}"
-    abc = abc.replace(old_min, new_min, 1)
-
-    old_add = bytes.fromhex("d0240c68c43cd112850800")
-    new_add = bytes.fromhex("d024") + bytes([launch_max_add]) + bytes.fromhex("68c43cd112850800")
-    assert abc.count(old_add) == 1, f"Expected 1 dock_launch_speed_max_add, found {abc.count(old_add)}"
-    abc = abc.replace(old_add, new_add, 1)
-
-    print(f"  Patched launch slingshot: min 8->{launch_min}, max_add 12->{launch_max_add} (full={launch_min + launch_max_add})")
-    return abc
-
-
 def patch_abc_background_audio(abc: bytes) -> bytes:
     """Mute all audio globally via SoundMixer.soundTransform on Android DEACTIVATE and restore on ACTIVATE."""
     # 1. handleDeactivate (74B -> 74B): always stop music, disable sounds, and mute SoundMixer globally
@@ -423,13 +384,9 @@ def patch_swf(
     base_url: str,
     fps: int = 120,
     archival: bool = False,
-    launch_min: int = 10,
-    launch_max_add: int = 42,
 ):
     if archival:
         fps = 23
-        launch_min = 8
-        launch_max_add = 12
     base_url = base_url.rstrip("/")
     replacements = {
         "http://pocketfleet.odcaf.com/xml2/pocketfleet_lobby.xml": f"{base_url}/xml2/pocketfleet_lobby.xml",
@@ -478,9 +435,8 @@ def patch_swf(
             new_abc, cnt = patch_abc_strings(abc, replacements)
             if not archival:
                 new_abc = patch_abc_high_fps(new_abc, fps)
-                new_abc = patch_abc_pickups(new_abc)
-                new_abc = patch_abc_slingshot(new_abc, launch_min=launch_min, launch_max_add=launch_max_add)
                 new_abc = patch_abc_enter_match_delay(new_abc)
+            new_abc = patch_abc_pickups(new_abc)
             new_abc = patch_abc_shop(new_abc)
             new_abc = patch_abc_selection_menu(new_abc)
             new_abc = patch_abc_background_audio(new_abc)
@@ -511,9 +467,7 @@ if __name__ == "__main__":
     ap.add_argument("dst_swf")
     ap.add_argument("base_url")
     ap.add_argument("--fps", type=int, default=120)
-    ap.add_argument("--archival", action="store_true", help="Keep original 23 FPS, pickup radius, and slingshot strength (only apply URL/UI compatibility patches)")
-    ap.add_argument("--launch-min", type=int, default=10)
-    ap.add_argument("--launch-max-add", type=int, default=42)
+    ap.add_argument("--archival", action="store_true", help="Keep original 23 FPS and 9s enter-match countdown")
     args = ap.parse_args()
     patch_swf(
         args.src_swf,
@@ -521,6 +475,4 @@ if __name__ == "__main__":
         args.base_url,
         fps=args.fps,
         archival=args.archival,
-        launch_min=args.launch_min,
-        launch_max_add=args.launch_max_add,
     )
