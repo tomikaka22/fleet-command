@@ -185,9 +185,14 @@ python3 -m unittest discover -s tests -v
 │   ├── generate_icons.py         # App icon & Android Adaptive Icon generator
 │   └── build_launcher.sh         # 64-bit arm64-v8a APK build script
 ├── build64/                      # Standalone 64-bit APK patcher & ANE stub generator
+├── docs/                         # Technical notes & Pocket Fleet 1.5.7 archaeology report
 ├── tests/                        # Unit & integration tests
 └── .github/workflows/            # CI tests, container publish & Android APK release workflows
 ```
+
+## Technical Archaeology
+
+Interested in the hidden ships, 50,000 HP Megacarriers, unused projectiles, and legacy engine remnants discovered inside Pocket Fleet 1.5.7? See [docs/archaeology.md](docs/archaeology.md).
 
 ## License
 
