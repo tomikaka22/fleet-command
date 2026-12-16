@@ -11,28 +11,16 @@ Private server emulator, AI bots, web admin panel, and 64-bit (`arm64-v8a`) Andr
 
 ---
 
-## Features
+## How to Play on Android
 
-- **Python 3 Server (`server/`):**
-  - Zero external dependencies (standard library only).
-  - HTTP API (`/api.php`), lobby/server XML (`/xml2/main.xml`, `/xml/pocketfleet.xml`, `/xml2/pocketfleet_lobby.xml`, `/health`), and SQLite storage for accounts, stats, sessions, and shop items.
-  - Multi-server TCP match engine supporting all game modes (**Team Match**, **Capture the Orb**, **Aerie Invasion**, **Dogfight**, **Beginner Match**, and the hidden **Benchmark Arena**).
-- **AI Bots (`server/ai_fleet.py`):**
-  - Spawn from motherships, fight with primary weapons and missiles, capture/return orbs, escort carriers, attack enemy motherships, dock to repair, and drop pickups.
-- **Web Admin Panel (`http://<host>:8480/admin`):**
-  - Spin up, stop, restart, delete, and promote Quick Select TCP servers live.
-  - Ships with **Custom Balance** (`3x` ship HP, `1.25x` speed, `1.12x` turn & weapon damage, `13` bots, all gear unlocked) and **2012 Classic** (authentic `1.0x` stats, native client-side bots, `12`-player rooms, all gear unlocked). Add, edit, clone, or delete custom presets (`data/presets.json`).
-  - 36 tunable settings covering ships, weapons, bots, mega-cannon damage, respawns, asteroids, room limits, and progression.
-  - Light/dark theme, desktop & mobile layouts, optional `PF_ADMIN_TOKEN` auth.
-- **64-bit Android Launcher (`launcher/`):**
-  - Runs on modern 64-bit-only Android devices (Android 15+).
-  - Select your `pocket-fleet1-5-7.apk` once on-device, enter and ping server URLs (remembered as quick chips), pick `120 / 60 / 23 FPS`, toggle Joystick default, Skip 9s Countdown, or Benchmark Arena, and launch straight into landscape gameplay.
-- **Standalone 64-bit APK Patcher (`build64/`):**
-  - Optional PC script if you prefer building a single-server standalone APK.
+1. Download **`FleetCommand-arm64.apk`** from the [Releases](https://github.com/tomikaka22/fleet-command/releases) page and install it on your phone (supports Android 15+ / 64-bit-only devices).
+2. Open **Fleet Command** and tap **Select `pocket-fleet1-5-7.apk`** once (it extracts and caches the game locally on your device).
+3. Enter a server URL (e.g. `http://<server-ip>:8480`) and tap **Ping** to verify the connection — URLs you use are saved as quick chips.
+4. Pick your preferred FPS (`120 / 60 / 23`), **Joystick Controls by Default**, and patch toggles, then tap **LAUNCH GAME**.
 
 ---
 
-## Quick Start (Containers)
+## Hosting a Server
 
 ### 1. Docker Compose / Podman Compose
 
@@ -98,11 +86,27 @@ podman run -d --name fleet-command \
 
 ### 4. Run Directly with Python
 
-Requires **Python 3.10+** (no `pip install` needed):
+Requires **Python 3.10+** (standard library only, no `pip install` needed):
 
 ```bash
 python3 server/pf_server.py
 ```
+
+---
+
+## Features
+
+- **Python 3 Server (`server/`):**
+  - Zero external dependencies.
+  - HTTP API (`/api.php`), lobby/server XML (`/xml2/main.xml`, `/xml/pocketfleet.xml`, `/xml2/pocketfleet_lobby.xml`, `/health`), and SQLite storage for accounts, stats, sessions, and shop items.
+  - Multi-server TCP match engine supporting all game modes (**Team Match**, **Capture the Orb**, **Aerie Invasion**, **Dogfight**, **Beginner Match**, and the hidden **Benchmark Arena**).
+- **AI Bots (`server/ai_fleet.py`):**
+  - Spawn from motherships, fight with primary weapons and missiles, capture/return orbs, escort carriers, attack enemy motherships, dock to repair, and drop pickups.
+- **Web Admin Panel (`http://<host>:8480/admin`):**
+  - Spin up, stop, restart, delete, and promote Quick Select TCP servers live.
+  - Ships with **Custom Balance** (`3x` ship HP, `1.25x` speed, `1.12x` turn & weapon damage, `13` bots, all gear unlocked) and **2012 Classic** (authentic `1.0x` stats, native client-side bots, `12`-player rooms, all gear unlocked). Add, edit, clone, or delete custom presets (`data/presets.json`).
+  - 36 tunable settings covering ships, weapons, bots, mega-cannon damage, respawns, asteroids, room limits, and progression.
+  - Light/dark theme, desktop & mobile layouts, optional `PF_ADMIN_TOKEN` auth.
 
 ---
 
@@ -127,17 +131,15 @@ python3 server/pf_server.py
 
 ---
 
-## Android Client (`launcher/`)
+## Building the Android Client from Source
 
-1. **Build the Launcher APK** (or grab it from Releases):
-   ```bash
-   ./launcher/build_launcher.sh
-   ```
-   Outputs `FleetCommand-arm64.apk` (`arm64-v8a`, Android 15 `targetSdkVersion=35`).
-2. **On your phone:**
-   - Install `FleetCommand-arm64.apk`.
-   - Tap **Select `pocket-fleet1-5-7.apk`** once (extracted and cached locally on-device).
-   - Enter & **Ping** your server URL, pick your FPS / control options, and tap **LAUNCH GAME**.
+### Launcher APK (`launcher/`)
+
+```bash
+./launcher/build_launcher.sh
+```
+
+Outputs `FleetCommand-arm64.apk` (`arm64-v8a`, Android 15 `targetSdkVersion=35`). You can also trigger a build and publish a GitHub Release anytime from **Actions → Build & Release Android Launcher APK → Run workflow**, or by pushing a `v*` tag.
 
 ### Optional: Standalone Single-Server APK (`build64/`)
 
@@ -184,7 +186,7 @@ python3 -m unittest discover -s tests -v
 │   └── build_launcher.sh         # 64-bit arm64-v8a APK build script
 ├── build64/                      # Standalone 64-bit APK patcher & ANE stub generator
 ├── tests/                        # Unit & integration tests
-└── .github/workflows/ci.yml      # CI tests + container build & GHCR publish
+└── .github/workflows/            # CI tests, container publish & Android APK release workflows
 ```
 
 ## License
