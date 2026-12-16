@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate clean, original Material You Orbital Teal PNG icons for Pocket Fleet Launcher.
+"""Generate clean, original Material You Pocket Fleet Orange PNG icons for Pocket Fleet Manager.
 
 Zero external dependencies (Python 3 stdlib struct + zlib only).
 """
@@ -38,7 +38,7 @@ def render_icon(size: int) -> bytes:
 
     for y in range(size):
         for x in range(size):
-            # Rounded squircle background (#00504b -> #0e1514 gradient)
+            # Rounded squircle background in deep Pocket Fleet obsidian (#2b1e12 -> #13100d)
             dx = max(abs(x - cx) - (rad - corner), 0.0)
             dy = max(abs(y - cy) - (rad - corner), 0.0)
             dist = math.hypot(dx, dy) - corner
@@ -49,21 +49,19 @@ def render_icon(size: int) -> bytes:
                 continue
 
             alpha = 255 if dist <= 0 else int(max(0.0, min(1.0, 1.0 - dist)) * 255)
-            # Subtle Orbital Teal gradient
             t = (x + y) / (2.0 * size)
-            r = int(0 + 18 * (1 - t))
-            g = int(42 + 54 * (1 - t))
-            b = int(42 + 48 * (1 - t))
+            r = int(19 + 46 * (1 - t))
+            g = int(16 + 26 * (1 - t))
+            b = int(13 + 8 * (1 - t))
 
-            # Clean geometric starship chevron emblem in Orbital Teal (#6fd7d0 / #95f4ec)
+            # Clean geometric starship chevron emblem in Pocket Fleet Orange (#ff9f2e / #ffddb5)
             nx = (x - cx) / (size * 0.34)
             ny = (y - cy) / (size * 0.34)
-            # Upward-pointing sleek delta wing with notch
             in_outer = (ny >= -0.82) and (ny <= 0.68) and (abs(nx) <= (ny + 0.85) * 0.58)
             in_notch = (ny > 0.22) and (abs(nx) < (ny - 0.12) * 0.72)
             in_ring = abs(math.hypot(nx, ny) - 0.94) < 0.09
             if (in_outer and not in_notch) or in_ring:
-                r, g, b = (149, 244, 236) if in_outer else (111, 215, 208)
+                r, g, b = (255, 178, 72) if in_outer else (255, 159, 46)
 
             buf[idx] = r
             buf[idx + 1] = g
@@ -78,7 +76,7 @@ def main() -> None:
     os.makedirs(out_dir, exist_ok=True)
     for sz in (36, 48, 72, 96, 144, 192):
         write_png(os.path.join(out_dir, f"icon{sz}.png"), sz, sz, render_icon(sz))
-    print(f"Generated 6 original Material You launcher icons -> {out_dir}")
+    print(f"Generated 6 original Pocket Fleet Orange M3 icons -> {out_dir}")
 
 
 if __name__ == "__main__":

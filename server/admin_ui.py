@@ -7,203 +7,71 @@ external dependencies (works offline, on LAN, over USB adb reverse, and in Podma
 from __future__ import annotations
 
 ADMIN_HTML = r"""<!DOCTYPE html>
-<html lang="en" data-theme="dark" data-seed="teal">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Pocket Fleet — Material You Console</title>
 <style>
-  /* ===== Material Design 3 (Material You) Dynamic Color Tokens ===== */
+  /* ===== Material Design 3 (Material You) — Pocket Fleet Orange Palette ===== */
   :root,
-  [data-theme="dark"][data-seed="teal"] {
-    --md-primary: #6fd7d0;
-    --md-on-primary: #003734;
-    --md-primary-container: #00504c;
-    --md-on-primary-container: #8cf4ec;
-    --md-secondary: #b1ccc9;
-    --md-secondary-container: #324b49;
-    --md-on-secondary-container: #cce8e5;
-    --md-tertiary: #b0c9e8;
-    --md-tertiary-container: #304963;
-    --md-on-tertiary-container: #cfe5ff;
+  [data-theme="dark"] {
+    --md-primary: #ff9f2e;
+    --md-on-primary: #3d2100;
+    --md-primary-container: #5e3500;
+    --md-on-primary-container: #ffddb5;
+    --md-secondary: #e2c19e;
+    --md-secondary-container: #4a3723;
+    --md-on-secondary-container: #ffdfbe;
+    --md-tertiary: #b8cf9c;
+    --md-tertiary-container: #394d26;
+    --md-on-tertiary-container: #d4ebb7;
     --md-error: #ffb4ab;
     --md-error-container: #93000a;
     --md-on-error-container: #ffdad6;
-    --md-surface: #0e1514;
-    --md-surface-dim: #0e1514;
-    --md-surface-container-lowest: #090f0f;
-    --md-surface-container-low: #161d1c;
-    --md-surface-container: #1a2120;
-    --md-surface-container-high: #252b2b;
-    --md-surface-container-highest: #2f3636;
-    --md-on-surface: #dde4e2;
-    --md-on-surface-variant: #bec9c7;
-    --md-outline: #889391;
-    --md-outline-variant: #3f4948;
-    --md-inverse-surface: #dde4e2;
-    --md-inverse-on-surface: #2b3231;
-    --md-scrim: rgba(0, 0, 0, 0.6);
+    --md-surface: #13100d;
+    --md-surface-dim: #13100d;
+    --md-surface-container-lowest: #0e0b08;
+    --md-surface-container-low: #1b1713;
+    --md-surface-container: #201c17;
+    --md-surface-container-high: #2b251f;
+    --md-surface-container-highest: #362f28;
+    --md-on-surface: #ede1d6;
+    --md-on-surface-variant: #d3c4b5;
+    --md-outline: #9b8e80;
+    --md-outline-variant: #4f453b;
+    --md-inverse-surface: #ede1d6;
+    --md-inverse-on-surface: #322c26;
+    --md-scrim: rgba(0, 0, 0, 0.62);
   }
-  [data-theme="light"][data-seed="teal"] {
-    --md-primary: #006a65;
+  [data-theme="light"] {
+    --md-primary: #b85d00;
     --md-on-primary: #ffffff;
-    --md-primary-container: #8cf4ec;
-    --md-on-primary-container: #00201e;
-    --md-secondary: #4a6361;
-    --md-secondary-container: #cce8e5;
-    --md-on-secondary-container: #051f1e;
-    --md-tertiary: #48617c;
-    --md-tertiary-container: #cfe5ff;
-    --md-on-tertiary-container: #001d34;
+    --md-primary-container: #ffddb5;
+    --md-on-primary-container: #2e1500;
+    --md-secondary: #74593e;
+    --md-secondary-container: #ffdfbe;
+    --md-on-secondary-container: #2a1704;
+    --md-tertiary: #51663b;
+    --md-tertiary-container: #d4ebb7;
+    --md-on-tertiary-container: #102003;
     --md-error: #ba1a1a;
     --md-error-container: #ffdad6;
     --md-on-error-container: #410002;
-    --md-surface: #f4fbf9;
-    --md-surface-dim: #d5dbda;
+    --md-surface: #fff8f3;
+    --md-surface-dim: #e2d8ce;
     --md-surface-container-lowest: #ffffff;
-    --md-surface-container-low: #eef5f3;
-    --md-surface-container: #e9efee;
-    --md-surface-container-high: #e3eae8;
-    --md-surface-container-highest: #dde4e2;
-    --md-on-surface: #161d1c;
-    --md-on-surface-variant: #3f4948;
-    --md-outline: #6f7978;
-    --md-outline-variant: #bec9c7;
-    --md-inverse-surface: #2b3231;
-    --md-inverse-on-surface: #ecf2f1;
+    --md-surface-container-low: #fdf1e6;
+    --md-surface-container: #f7ebdf;
+    --md-surface-container-high: #f1e5d9;
+    --md-surface-container-highest: #ebe0d4;
+    --md-on-surface: #201b16;
+    --md-on-surface-variant: #4f453b;
+    --md-outline: #827568;
+    --md-outline-variant: #d3c4b5;
+    --md-inverse-surface: #352f29;
+    --md-inverse-on-surface: #faeee3;
     --md-scrim: rgba(0, 0, 0, 0.4);
-  }
-  [data-theme="dark"][data-seed="indigo"] {
-    --md-primary: #b5c4ff;
-    --md-on-primary: #172b6b;
-    --md-primary-container: #314484;
-    --md-on-primary-container: #dce1ff;
-    --md-secondary: #c1c5dd;
-    --md-secondary-container: #414659;
-    --md-on-secondary-container: #dde1f9;
-    --md-tertiary: #e3badb;
-    --md-tertiary-container: #5b3d57;
-    --md-on-tertiary-container: #ffd7f6;
-    --md-surface: #121318;
-    --md-surface-container-lowest: #0d0e13;
-    --md-surface-container-low: #1a1b21;
-    --md-surface-container: #1e1f25;
-    --md-surface-container-high: #282a30;
-    --md-surface-container-highest: #33343b;
-    --md-on-surface: #e3e2e9;
-    --md-on-surface-variant: #c5c6d0;
-    --md-outline: #8f909a;
-    --md-outline-variant: #44464f;
-  }
-  [data-theme="light"][data-seed="indigo"] {
-    --md-primary: #495c9e;
-    --md-on-primary: #ffffff;
-    --md-primary-container: #dce1ff;
-    --md-on-primary-container: #00164e;
-    --md-secondary: #595e72;
-    --md-secondary-container: #dde1f9;
-    --md-on-secondary-container: #161b2c;
-    --md-tertiary: #755470;
-    --md-tertiary-container: #ffd7f6;
-    --md-on-tertiary-container: #2c122a;
-    --md-surface: #faf8ff;
-    --md-surface-container-lowest: #ffffff;
-    --md-surface-container-low: #f4f3fa;
-    --md-surface-container: #eeedf4;
-    --md-surface-container-high: #e8e7ef;
-    --md-surface-container-highest: #e3e2e9;
-    --md-on-surface: #1a1b21;
-    --md-on-surface-variant: #44464f;
-    --md-outline: #757780;
-    --md-outline-variant: #c5c6d0;
-  }
-  [data-theme="dark"][data-seed="violet"] {
-    --md-primary: #d8b9ff;
-    --md-on-primary: #3e1b6e;
-    --md-primary-container: #553586;
-    --md-on-primary-container: #eddcff;
-    --md-secondary: #cfc2da;
-    --md-secondary-container: #4d4357;
-    --md-on-secondary-container: #ecddf7;
-    --md-tertiary: #f3b7c5;
-    --md-tertiary-container: #653b46;
-    --md-on-tertiary-container: #ffd9e1;
-    --md-surface: #151218;
-    --md-surface-container-lowest: #100d13;
-    --md-surface-container-low: #1d1a20;
-    --md-surface-container: #211e24;
-    --md-surface-container-high: #2c282f;
-    --md-surface-container-highest: #37333a;
-    --md-on-surface: #e7e0e8;
-    --md-on-surface-variant: #ccc4cf;
-    --md-outline: #958e99;
-    --md-outline-variant: #4a454e;
-  }
-  [data-theme="light"][data-seed="violet"] {
-    --md-primary: #6e4da0;
-    --md-on-primary: #ffffff;
-    --md-primary-container: #eddcff;
-    --md-on-primary-container: #270057;
-    --md-secondary: #655a6f;
-    --md-secondary-container: #ecddf7;
-    --md-on-secondary-container: #20182a;
-    --md-tertiary: #80525d;
-    --md-tertiary-container: #ffd9e1;
-    --md-on-tertiary-container: #33101b;
-    --md-surface: #fef7ff;
-    --md-surface-container-lowest: #ffffff;
-    --md-surface-container-low: #f8f1fa;
-    --md-surface-container: #f2ebf4;
-    --md-surface-container-high: #ede6ef;
-    --md-surface-container-highest: #e7e0e8;
-    --md-on-surface: #1d1a20;
-    --md-on-surface-variant: #4a454e;
-    --md-outline: #7b757f;
-    --md-outline-variant: #ccc4cf;
-  }
-  [data-theme="dark"][data-seed="amber"] {
-    --md-primary: #f5bf5a;
-    --md-on-primary: #422c00;
-    --md-primary-container: #5f4100;
-    --md-on-primary-container: #ffdea8;
-    --md-secondary: #dbc3a1;
-    --md-secondary-container: #54442a;
-    --md-on-secondary-container: #f8dfbb;
-    --md-tertiary: #b4cea5;
-    --md-tertiary-container: #374d2d;
-    --md-on-tertiary-container: #d0ebc0;
-    --md-surface: #17130c;
-    --md-surface-container-lowest: #120e07;
-    --md-surface-container-low: #201b13;
-    --md-surface-container: #241f17;
-    --md-surface-container-high: #2f2921;
-    --md-surface-container-highest: #3a342b;
-    --md-on-surface: #ebe1d4;
-    --md-on-surface-variant: #d1c5b4;
-    --md-outline: #9a8f80;
-    --md-outline-variant: #4e4639;
-  }
-  [data-theme="light"][data-seed="amber"] {
-    --md-primary: #7d5700;
-    --md-on-primary: #ffffff;
-    --md-primary-container: #ffdea8;
-    --md-on-primary-container: #271900;
-    --md-secondary: #6d5c3f;
-    --md-secondary-container: #f8dfbb;
-    --md-on-secondary-container: #251904;
-    --md-tertiary: #4e6543;
-    --md-tertiary-container: #d0ebc0;
-    --md-on-tertiary-container: #0c2006;
-    --md-surface: #fff8f2;
-    --md-surface-container-lowest: #ffffff;
-    --md-surface-container-low: #fcf2e6;
-    --md-surface-container: #f6ece0;
-    --md-surface-container-high: #f1e6da;
-    --md-surface-container-highest: #ebe1d4;
-    --md-on-surface: #201b13;
-    --md-on-surface-variant: #4e4639;
-    --md-outline: #7f7667;
-    --md-outline-variant: #d1c5b4;
   }
 
   :root {
@@ -270,18 +138,6 @@ ADMIN_HTML = r"""<!DOCTYPE html>
   .top-title h1 { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.2px; }
   .top-title .sub { font-size: 12px; color: var(--md-on-surface-variant); margin-top: 2px; }
   .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-
-  .seed-picker {
-    display: inline-flex; align-items: center; gap: 5px;
-    background: var(--md-surface-container-high);
-    padding: 4px 8px; border-radius: 999px;
-  }
-  .seed-dot {
-    width: 18px; height: 18px; border-radius: 50%; border: 2px solid transparent;
-    cursor: pointer; padding: 0; transition: transform 0.15s;
-  }
-  .seed-dot:hover { transform: scale(1.15); }
-  .seed-dot.active { border-color: var(--md-on-surface); transform: scale(1.12); }
 
   /* ===== M3 Buttons & Chips ===== */
   .md-btn {
@@ -728,12 +584,6 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       </div>
       <div class="top-actions">
         <span class="chip" id="conn-chip"><span class="status-dot" id="conn-dot"></span><span id="conn-text">Online</span></span>
-        <div class="seed-picker" title="Material You Dynamic Color">
-          <button class="seed-dot active" data-seed="teal" style="background:#6fd7d0" onclick="setSeed('teal')" aria-label="Orbital Teal"></button>
-          <button class="seed-dot" data-seed="indigo" style="background:#b5c4ff" onclick="setSeed('indigo')" aria-label="Nebula Indigo"></button>
-          <button class="seed-dot" data-seed="violet" style="background:#d8b9ff" onclick="setSeed('violet')" aria-label="Aerie Violet"></button>
-          <button class="seed-dot" data-seed="amber" style="background:#f5bf5a" onclick="setSeed('amber')" aria-label="Solar Amber"></button>
-        </div>
         <button class="md-btn icon" id="btn-theme" onclick="toggleTheme()" title="Toggle Light / Dark theme" aria-label="Toggle theme">
           <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
         </button>
@@ -1156,20 +1006,11 @@ const BADGE_COLORS = [
 let editorSelectedColor = "teal";
 let createSelectedColor = "teal";
 
-// Restore Material You Theme & Seed
+// Restore Material You Light / Dark Theme (Pocket Fleet Orange)
 (function initTheme() {
   const savedTheme = localStorage.getItem("pf_m3_theme") || "dark";
-  const savedSeed = localStorage.getItem("pf_m3_seed") || "teal";
   document.documentElement.dataset.theme = savedTheme;
-  document.documentElement.dataset.seed = savedSeed;
-  document.querySelectorAll(".seed-dot").forEach(d => d.classList.toggle("active", d.dataset.seed === savedSeed));
 })();
-
-function setSeed(seed) {
-  document.documentElement.dataset.seed = seed;
-  localStorage.setItem("pf_m3_seed", seed);
-  document.querySelectorAll(".seed-dot").forEach(d => d.classList.toggle("active", d.dataset.seed === seed));
-}
 
 function toggleTheme() {
   const cur = document.documentElement.dataset.theme === "light" ? "dark" : "light";

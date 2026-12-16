@@ -4,16 +4,21 @@ package {
 
     /**
      * Pure ActionScript 3 in-memory SWF + DoABC binary patcher for Pocket Fleet 1.5.7.
-     * Mirrors build64/patch_swf_url.py 1:1 so mobile users can switch servers, FPS,
-     * and archival mode locally on-device with zero PC or APK rebuild required.
+     * Runs 100% locally on-device with step-by-step logging for Pocket Fleet Manager.
      */
     public class SwfPatcher {
         public static function patch(
             stockSwf:ByteArray,
             baseUrl:String,
             fps:int = 120,
-            skipCountdown:Boolean = true
+            skipCountdown:Boolean = true,
+            enableBenchmark:Boolean = true,
+            onLog:Function = null
         ):ByteArray {
+            var log:Function = function(msg:String):void {
+                if (onLog != null) onLog(msg);
+            };
+
             if (stockSwf == null || stockSwf.length < 32) {
                 throw new Error("Invalid stock SWF buffer.");
             }
@@ -41,6 +46,7 @@ package {
                 throw new Error("Unsupported SWF signature (expected CWS or FWS).");
             }
 
+            log("Decompressing stock SWF...");
             var version:uint = stockSwf[3];
             var body:ByteArray = new ByteArray();
             body.endian = Endian.LITTLE_ENDIAN;
@@ -57,6 +63,7 @@ package {
             // Update SWF header frameRate (8.8 little-endian)
             body[rectBytes] = 0;
             body[rectBytes + 1] = fps;
+            log("✓ Frame Rate header -> " + fps + " FPS");
 
             var outBody:ByteArray = new ByteArray();
             outBody.endian = Endian.LITTLE_ENDIAN;
@@ -92,18 +99,28 @@ package {
                     var strRes:Object = patchAbcStrings(abc, replacements);
                     abc = strRes.abc as ByteArray;
                     patchedUrls += int(strRes.count);
+                    log("✓ Server URL Redirect (" + strRes.count + " endpoints -> " + cleanUrl + ")");
 
                     if (fps > 23) {
                         patchHighFps(abc, fps);
+                        log("✓ High FPS Physics & Inertia (" + fps + " FPS)");
                     }
                     if (skipCountdown) {
                         patchEnterMatchDelay(abc);
+                        log("✓ Instant Match Entry (9000ms -> 1ms)");
                     }
                     patchPickups(abc);
+                    log("✓ Pickup Magnet Fix (80px original radius)");
                     patchShop(abc);
+                    log("✓ Shop & Free Expansion Fixes");
                     patchSelectionMenu(abc);
+                    log("✓ Selection Carousel, Arrows & Back Fix");
                     patchBackgroundAudio(abc);
-                    patchBenchmark(abc);
+                    log("✓ Background Audio Suspend");
+                    if (enableBenchmark) {
+                        patchBenchmark(abc);
+                        log("✓ Benchmark Arena Unlock");
+                    }
 
                     var headerLen:uint = abcStart - dataStart;
                     var newTagLen:uint = headerLen + abc.length;
@@ -124,7 +141,7 @@ package {
                 throw new Error("Expected 5 Pocket Fleet server URLs in SWF, patched " + patchedUrls + ". Is this Pocket Fleet 1.5.7?");
             }
 
-            // Return uncompressed FWS for instant Loader.loadBytes() (skips slow zlib re-compress on mobile!)
+            // Return uncompressed FWS for instant Loader.loadBytes()
             var finalSwf:ByteArray = new ByteArray();
             finalSwf.endian = Endian.LITTLE_ENDIAN;
             finalSwf.writeByte(0x46); // 'F'
@@ -274,7 +291,6 @@ package {
         }
 
         private static function patchPickups(abc:ByteArray):void {
-            // Direct magnetic pull at original 80px catch radius & original 10s timeout
             var oldBp:ByteArray = hexToBytes(
                 "d02c8e0cd066e616a02cb70ba066ca262400af2a120a000029d066f01c66e12f27ab12bb0000" +
                 "d02c8e0cd066e616a02cb20fa066ca262c0114a5000065016c0166ef062400ab2a1221000029" +
