@@ -15,7 +15,7 @@ Private server emulator, AI bots, web admin panel, and 64-bit (`arm64-v8a`) Andr
 
 1. Download **`FleetCommand-arm64.apk`** from the [Releases](https://github.com/tomikaka22/fleet-command/releases) page and install it on your phone (supports Android 15+ / 64-bit-only devices).
 2. Open **Fleet Command** and tap **Select `pocket-fleet1-5-7.apk`** once (it extracts and caches the game locally on your device).
-3. Enter a server URL (e.g. `http://<server-ip>:8480`) and tap **Ping** to verify the connection — URLs you use are saved as quick chips.
+3. The community server **`http://fleet.tomikaka.hu`** is pre-filled by default (or enter your own server URL) — tap **Ping** to verify the connection. URLs you use are saved as quick chips.
 4. Pick your preferred FPS (`120 / 60 / 23`), **Joystick Controls by Default**, and patch toggles, then tap **LAUNCH GAME**.
 
 ---

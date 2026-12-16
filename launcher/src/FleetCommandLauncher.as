@@ -42,9 +42,11 @@ package {
         private static const VW:Number = 412;
         private static const VH:Number = 860;
 
+        private static const DEFAULT_SERVER_URL:String = "http://fleet.tomikaka.hu";
+
         private var prefs:SharedObject;
-        private var serverUrl:String = "http://127.0.0.1:8480";
-        private var savedUrls:Array = ["http://127.0.0.1:8480"];
+        private var serverUrl:String = DEFAULT_SERVER_URL;
+        private var savedUrls:Array = [DEFAULT_SERVER_URL, "http://127.0.0.1:8480"];
         private var selectedFps:int = 120;
         private var skipCountdown:Boolean = true;
         private var joystickDefault:Boolean = true;
@@ -87,7 +89,13 @@ package {
                 prefs = SharedObject.getLocal(PREFS_NAME);
                 var d:Object = prefs.data;
                 if (d.serverUrl) serverUrl = String(d.serverUrl);
-                if (d.savedUrls is Array && d.savedUrls.length > 0) savedUrls = d.savedUrls.concat();
+                if (d.savedUrls is Array && d.savedUrls.length > 0) {
+                    savedUrls = d.savedUrls.concat();
+                    if (savedUrls.indexOf(DEFAULT_SERVER_URL) < 0) {
+                        savedUrls.push(DEFAULT_SERVER_URL);
+                        if (savedUrls.length > 4) savedUrls.length = 4;
+                    }
+                }
                 if (d.fps) selectedFps = int(d.fps);
                 if (d.skipCountdown !== undefined) skipCountdown = Boolean(d.skipCountdown);
                 if (d.joystickDefault !== undefined) joystickDefault = Boolean(d.joystickDefault);
