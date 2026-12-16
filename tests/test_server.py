@@ -34,6 +34,8 @@ class BalanceConfigTests(unittest.TestCase):
         self.assertEqual(custom.ship_hp_mult, 3.0)
         self.assertEqual(custom.ship_speed_mult, 1.25)
         self.assertEqual(custom.bot_count, 13)
+        self.assertEqual(custom.weapon1_cooldown_ms, 0)
+        self.assertEqual(custom.weapon1_overheat_ms, 0)
         self.assertTrue(custom.unlock_all_kp and custom.free_shop and custom.unlock_expansions)
 
         self.assertEqual(archival.mode, "archival")

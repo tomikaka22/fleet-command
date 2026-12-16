@@ -33,7 +33,7 @@ package {
 
     [SWF(width="800", height="480", backgroundColor="#13100d", frameRate="60")]
     public class PocketFleetLauncher extends MovieClip {
-        [Embed(source="../build/app/icons/icon96.png")]
+        [Embed(source="../build/app/icons/icon96_ui.png")]
         private static const LogoIconClass:Class;
 
         private static const CACHE_FILENAME:String = "stock_pocketfleet.swf";

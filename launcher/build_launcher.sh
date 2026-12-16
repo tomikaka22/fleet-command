@@ -93,8 +93,9 @@ open('$FP_TMP/extension.xml', 'w').write(txt)
   -platform Android-ARM64 -C "$FP_TMP/android" library.swf libfilepicker.jar \
   -platform default -C "$FP_TMP/default" library.swf
 
-echo "=== 3. Generating original Pocket Fleet Orange M3 icons ==="
-python3 "$LAUNCHER/generate_icons.py" "$WORK/app/icons"
+echo "=== 3. Generating original Pocket Fleet Orange M3 icons (+ Android Adaptive Icon) ==="
+rm -rf "$WORK/app/android_res"
+python3 "$LAUNCHER/generate_icons.py" "$WORK/app/icons" "$WORK/app/android_res"
 
 echo "=== 4. Compiling PocketFleetLauncher.swf ==="
 "$MXMLC" \
@@ -109,8 +110,8 @@ cat > "$WORK/app/application.xml" <<EOF
 <?xml version="1.0" encoding="UTF-8" standalone="no" ?>
 <application xmlns="http://ns.adobe.com/air/application/${AIR_VER}">
   <id>org.pocketfleet.launcher64</id>
-  <versionNumber>1.0.0</versionNumber>
-  <versionLabel>1.0.0-arm64</versionLabel>
+  <versionNumber>1.0.1</versionNumber>
+  <versionLabel>1.0.1-arm64</versionLabel>
   <filename>Pocket Fleet Launcher</filename>
   <name>Pocket Fleet Launcher</name>
   <initialWindow>
@@ -141,7 +142,7 @@ cat > "$WORK/app/application.xml" <<EOF
         <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
         <uses-permission android:name="android.permission.VIBRATE"/>
         <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
-        <application android:usesCleartextTraffic="true" android:hardwareAccelerated="true">
+        <application android:usesCleartextTraffic="true" android:hardwareAccelerated="true" android:roundIcon="@mipmap/icon">
           <activity android:name="org.pocketfleet.filepicker.PickerActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:exported="false"/>
         </application>
       </manifest>
@@ -177,6 +178,7 @@ GRADLE_USER_HOME="$TOOLS/gradle-home" \
   "$OUT_APK" \
   "$WORK/app/application.xml" \
   -platformsdk "$ANDROID_HOME" \
+  -resdir "$WORK/app/android_res" \
   -C "$WORK/app" PocketFleetLauncher.swf icons \
   -extdir "$WORK/anes"
 
