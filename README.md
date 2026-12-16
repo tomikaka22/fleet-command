@@ -6,7 +6,7 @@
 
 Private server emulator, AI bots, web admin panel, and 64-bit (`arm64-v8a`) Android launcher for **Pocket Fleet (v1.5.7)**.
 
-> Independent community project, not affiliated with Overdose Caffeine, Adobe, or HARMAN. No game files, APKs, or third-party SDKs are distributed here — you'll need to provide your own `pocket-fleet1-5-7.apk`.
+> Independent community project, not affiliated with Overdose Caffeine, Adobe, or HARMAN. Built with assistance from Google Antigravity. No game files, APKs, or third-party SDKs are distributed here — you'll need to provide your own `pocket-fleet1-5-7.apk`.
 
 ---
 
