@@ -1,24 +1,20 @@
-import os, shutil, subprocess
+#!/usr/bin/env python3
+"""Generate 100% clean-room pure-AS3 stub ANE sources and Android AIR build files.
+
+Contains zero copyrighted or decompiled assets; only minimal no-op ActionScript 3
+interfaces required so the 2012 SWF links cleanly on modern 64-bit arm64-v8a AIR runtimes.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import shutil
+import subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BUILD = os.path.join(ROOT, "build64")
-STUBS = os.path.join(BUILD, "ane_stubs")
-APP = os.path.join(BUILD, "app")
-DECOMP = os.path.join(ROOT, "decompiled_anes")
 
-os.makedirs(STUBS, exist_ok=True)
-os.makedirs(APP, exist_ok=True)
-
-# 1. Copy game SWF and static assets (icons, splash screens)
-shutil.copy2(os.path.join(ROOT, "extracted/assets/pocketfleet.swf"), os.path.join(APP, "pocketfleet.swf"))
-icons_dst = os.path.join(APP, "icons")
-if os.path.exists(icons_dst):
-    shutil.rmtree(icons_dst)
-shutil.copytree(os.path.join(ROOT, "extracted/assets/icons"), icons_dst)
-
-# 2. Create clean pure-AS3 stub sources for all 7 ANEs
-# Copy non-controller Event/Data classes from decompiled_anes so every type/field matches 100%
-EXTS = [
+EXT_IDS = [
     "com.adobe.Vibration",
     "com.milkmangames.extensions.AndroidIAB",
     "com.milkmangames.extensions.GoogleGames",
@@ -28,48 +24,83 @@ EXTS = [
     "com.vungle.extensions.android.AndroidSupportLib",
 ]
 
-for ext in EXTS:
-    src_dir = os.path.join(STUBS, ext, "src")
-    if os.path.exists(src_dir):
-        shutil.rmtree(src_dir)
-    os.makedirs(src_dir, exist_ok=True)
-    # Copy all decompiled .as files except the generated Sprite wrapper
-    dec_scripts = os.path.join(DECOMP, ext, "scripts")
-    for r, ds, fs in os.walk(dec_scripts):
-        for f in fs:
-            if not f.endswith(".as") or "_flash_display_Sprite.as" in f:
-                continue
-            rel = os.path.relpath(os.path.join(r, f), dec_scripts)
-            dst = os.path.join(src_dir, rel)
-            os.makedirs(os.path.dirname(dst), exist_ok=True)
-            shutil.copy2(os.path.join(r, f), dst)
-
-    # Write default-only extension.xml
-    ext_xml = f'''<?xml version="1.0" encoding="UTF-8"?>
-<extension xmlns="http://ns.adobe.com/air/extension/51.0">
-  <id>{ext}</id>
-  <versionNumber>1.0.0</versionNumber>
-  <platforms>
-    <platform name="default">
-      <applicationDeployment/>
-    </platform>
-  </platforms>
-</extension>
-'''
-    with open(os.path.join(STUBS, ext, "extension.xml"), "w") as f:
-        f.write(ext_xml)
-
-# 3. Replace the 7 main ANE classes with crash-proof no-op pure-AS3 implementations
-OVERRIDES = {
-    "com.adobe.Vibration/src/com/adobe/nativeExtensions/Vibration.as": '''package com.adobe.nativeExtensions {
+CLEANROOM_STUBS: dict[str, str] = {
+    "com.adobe.Vibration/src/com/adobe/nativeExtensions/Vibration.as": """package com.adobe.nativeExtensions {
     public class Vibration {
         public function Vibration() { super(); }
         public static function get isSupported() : Boolean { return false; }
         public function vibrate(duration:Number) : void {}
     }
 }
-''',
-    "com.milkmangames.extensions.AndroidIAB/src/com/milkmangames/nativeextensions/android/AndroidIAB.as": '''package com.milkmangames.nativeextensions.android {
+""",
+    "com.milkmangames.extensions.AndroidIAB/src/com/milkmangames/nativeextensions/android/AndroidPurchase.as": """package com.milkmangames.nativeextensions.android {
+    public class AndroidPurchase {
+        public var itemId:String = "";
+        public var orderId:String = "";
+        public var packageName:String = "";
+        public var purchaseTime:Number = 0;
+        public var purchaseState:int = 0;
+        public var developerPayload:String = "";
+        public var token:String = "";
+        public var signature:String = "";
+        public var json:String = "";
+        public function AndroidPurchase() { super(); }
+    }
+}
+""",
+    "com.milkmangames.extensions.AndroidIAB/src/com/milkmangames/nativeextensions/android/AndroidItemType.as": """package com.milkmangames.nativeextensions.android {
+    public class AndroidItemType {
+        public static const INAPP:String = "inapp";
+        public static const SUBSCRIPTION:String = "subs";
+    }
+}
+""",
+    "com.milkmangames.extensions.AndroidIAB/src/com/milkmangames/nativeextensions/android/AndroidItemDetails.as": """package com.milkmangames.nativeextensions.android {
+    public class AndroidItemDetails {
+        public var itemId:String = "";
+        public var type:String = "inapp";
+        public var price:String = "FREE";
+        public var title:String = "";
+        public var description:String = "";
+        public function AndroidItemDetails() { super(); }
+    }
+}
+""",
+    "com.milkmangames.extensions.AndroidIAB/src/com/milkmangames/nativeextensions/android/events/AndroidBillingEvent.as": """package com.milkmangames.nativeextensions.android.events {
+    import flash.events.Event;
+    public class AndroidBillingEvent extends Event {
+        public static const SERVICE_READY:String = "SERVICE_READY";
+        public static const SERVICE_NOT_SUPPORTED:String = "SERVICE_NOT_SUPPORTED";
+        public static const PURCHASE_SUCCEEDED:String = "PURCHASE_SUCCEEDED";
+        public static const CONSUME_SUCCEEDED:String = "CONSUME_SUCCEEDED";
+        public static const INVENTORY_LOADED:String = "INVENTORY_LOADED";
+        public static const ITEM_DETAILS_LOADED:String = "ITEM_DETAILS_LOADED";
+        public var itemId:String = "";
+        public var jsonData:String = "";
+        public var signature:String = "";
+        public var purchases:Array = [];
+        public var details:Array = [];
+        public function AndroidBillingEvent(type:String, bubbles:Boolean = false, cancelable:Boolean = false) {
+            super(type, bubbles, cancelable);
+        }
+    }
+}
+""",
+    "com.milkmangames.extensions.AndroidIAB/src/com/milkmangames/nativeextensions/android/events/AndroidBillingErrorEvent.as": """package com.milkmangames.nativeextensions.android.events {
+    import flash.events.ErrorEvent;
+    public class AndroidBillingErrorEvent extends ErrorEvent {
+        public static const PURCHASE_FAILED:String = "PURCHASE_FAILED";
+        public static const CONSUME_FAILED:String = "CONSUME_FAILED";
+        public static const LOAD_INVENTORY_FAILED:String = "LOAD_INVENTORY_FAILED";
+        public static const LOAD_ITEM_DETAILS_FAILED:String = "LOAD_ITEM_DETAILS_FAILED";
+        public var itemId:String = "";
+        public function AndroidBillingErrorEvent(type:String, bubbles:Boolean = false, cancelable:Boolean = false, text:String = "", id:int = 0) {
+            super(type, bubbles, cancelable, text, id);
+        }
+    }
+}
+""",
+    "com.milkmangames.extensions.AndroidIAB/src/com/milkmangames/nativeextensions/android/AndroidIAB.as": """package com.milkmangames.nativeextensions.android {
     import flash.events.EventDispatcher;
     import com.milkmangames.nativeextensions.android.events.AndroidBillingEvent;
     import com.milkmangames.nativeextensions.android.events.AndroidBillingErrorEvent;
@@ -101,8 +132,28 @@ OVERRIDES = {
         public function dispose() : void {}
     }
 }
-''',
-    "com.milkmangames.extensions.GoogleGames/src/com/milkmangames/nativeextensions/GoogleGames.as": '''package com.milkmangames.nativeextensions {
+""",
+    "com.milkmangames.extensions.GoogleGames/src/com/milkmangames/nativeextensions/events/GoogleGamesEvent.as": """package com.milkmangames.nativeextensions.events {
+    import flash.events.Event;
+    public class GoogleGamesEvent extends Event {
+        public static const SIGN_IN_SUCCEEDED:String = "SIGN_IN_SUCCEEDED";
+        public static const SIGN_IN_FAILED:String = "SIGN_IN_FAILED";
+        public static const SIGN_OUT_SUCCEEDED:String = "SIGN_OUT_SUCCEEDED";
+        public static const SUBMIT_SCORE_SUCCEEDED:String = "SUBMIT_SCORE_SUCCEEDED";
+        public static const SUBMIT_SCORE_FAILED:String = "SUBMIT_SCORE_FAILED";
+        public static const UNLOCK_ACHIEVEMENT_SUCCEEDED:String = "UNLOCK_ACHIEVEMENT_SUCCEEDED";
+        public static const UNLOCK_ACHIEVEMENT_FAILED:String = "UNLOCK_ACHIEVEMENT_FAILED";
+        public var leaderboardId:String = "";
+        public var achievementId:String = "";
+        public var scores:Array = [];
+        public var achievements:Array = [];
+        public function GoogleGamesEvent(type:String, bubbles:Boolean = false, cancelable:Boolean = false) {
+            super(type, bubbles, cancelable);
+        }
+    }
+}
+""",
+    "com.milkmangames.extensions.GoogleGames/src/com/milkmangames/nativeextensions/GoogleGames.as": """package com.milkmangames.nativeextensions {
     import flash.events.EventDispatcher;
     import com.milkmangames.nativeextensions.events.GoogleGamesEvent;
     public class GoogleGames extends EventDispatcher {
@@ -138,8 +189,8 @@ OVERRIDES = {
         public function dispose() : void {}
     }
 }
-''',
-    "com.milkmangames.extensions.GoogleServices/src/com/milkmangames/nativeextensions/GoogleServices.as": '''package com.milkmangames.nativeextensions {
+""",
+    "com.milkmangames.extensions.GoogleServices/src/com/milkmangames/nativeextensions/GoogleServices.as": """package com.milkmangames.nativeextensions {
     import flash.events.EventDispatcher;
     public class GoogleServices extends EventDispatcher {
         public static function isSupported() : Boolean { return false; }
@@ -147,8 +198,8 @@ OVERRIDES = {
         public function GoogleServices() { super(); }
     }
 }
-''',
-    "com.tapfortap.ane/src/com/tapfortap/ane/TapForTap.as": '''package com.tapfortap.ane {
+""",
+    "com.tapfortap.ane/src/com/tapfortap/ane/TapForTap.as": """package com.tapfortap.ane {
     import flash.events.EventDispatcher;
     public class TapForTap extends EventDispatcher {
         private static var _instance:TapForTap;
@@ -168,7 +219,7 @@ OVERRIDES = {
         public function initializeWithApiKey(apiKey:String) : void {}
         public function setYearOfBirth(age:int) : void {}
         public function setGender(gender:int) : void {}
-        public function setLocation(latitude:Number, longitide:Number) : void {}
+        public function setLocation(latitude:Number, longitude:Number) : void {}
         public function setUserAccountId(userAccountId:String) : void {}
         public function getVersion() : String { return "0.0.0"; }
         public function createAdView(... args) : void {}
@@ -180,11 +231,49 @@ OVERRIDES = {
         public function showAppWall() : void {}
     }
 }
-''',
-    "com.vungle.extensions.Vungle/src/com/vungle/extensions/Vungle.as": '''package com.vungle.extensions {
+""",
+    "com.vungle.extensions.Vungle/src/com/vungle/extensions/events/VungleEvent.as": """package com.vungle.extensions.events {
+    import flash.events.Event;
+    public class VungleEvent extends Event {
+        public static const AD_VIEWED:String = "adViewed";
+        public static const AD_FINISHED:String = "adFinished";
+        public static const AD_STARTED:String = "adStarted";
+        public var watched:Number = 0;
+        public var length:Number = 1;
+        public function VungleEvent(type:String, bubbles:Boolean = false, cancelable:Boolean = false) {
+            super(type, bubbles, cancelable);
+        }
+    }
+}
+""",
+    "com.vungle.extensions.Vungle/src/com/vungle/extensions/VungleAdConfig.as": """package com.vungle.extensions {
+    public class VungleAdConfig {
+        public var incentivized:Boolean = false;
+        public var soundEnabled:Boolean = true;
+        public var immersive:Boolean = false;
+        public var orientation:int = 0;
+        public var placement:String = "";
+        public var user:String = "";
+        public var backButtonImmediatelyEnabled:Boolean = true;
+        public var incentivizedCancelDialogTitle:String = "";
+        public var incentivizedCancelDialogBodyText:String = "";
+        public var incentivizedCancelDialogCloseButtonText:String = "";
+        public var incentivizedCancelDialogKeepWatchingButtonText:String = "";
+        public function VungleAdConfig() { super(); }
+    }
+}
+""",
+    "com.vungle.extensions.Vungle/src/com/vungle/extensions/VungleDemographic.as": """package com.vungle.extensions {
+    public class VungleDemographic {
+        public var age:int = 0;
+        public var gender:String = "";
+        public function VungleDemographic(ctx:Object = null) { super(); }
+    }
+}
+""",
+    "com.vungle.extensions.Vungle/src/com/vungle/extensions/Vungle.as": """package com.vungle.extensions {
     import flash.events.EventDispatcher;
     import com.vungle.extensions.events.VungleEvent;
-    import com.vungle.extensions.gen.Version;
     public class Vungle extends EventDispatcher {
         private static var _instance:Vungle;
         public static const VERSION:String = "1.0.0";
@@ -210,38 +299,100 @@ OVERRIDES = {
         public function dispose() : void {}
     }
 }
-''',
-    "com.vungle.extensions.Vungle/src/com/vungle/extensions/VungleDemographic.as": '''package com.vungle.extensions {
-    public class VungleDemographic {
-        public var age:int = 0;
-        public var gender:String = "";
-        public function VungleDemographic(ctx:Object = null) { super(); }
-    }
-}
-''',
-    "com.vungle.extensions.android.AndroidSupportLib/src/AndroidSupportLib.as": '''package {
+""",
+    "com.vungle.extensions.android.AndroidSupportLib/src/AndroidSupportLib.as": """package {
     public class AndroidSupportLib {
         public function AndroidSupportLib() { super(); }
     }
 }
-''',
+""",
 }
 
-for rel, content in OVERRIDES.items():
-    p = os.path.join(STUBS, rel)
-    os.makedirs(os.path.dirname(p), exist_ok=True)
-    with open(p, "w") as f:
-        f.write(content)
 
-# 4. Write modernized application.xml (AIR 51.x, arm64-v8a friendly, cleartext HTTP allowed for local server)
-app_xml = '''<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
-<application xmlns="http://ns.adobe.com/air/application/51.5">
+def write_cleanroom_stubs(stubs_dir: str, air_ns: str = "51.5") -> None:
+    if os.path.exists(stubs_dir):
+        shutil.rmtree(stubs_dir)
+    os.makedirs(stubs_dir, exist_ok=True)
+    for ext in EXT_IDS:
+        ext_dir = os.path.join(stubs_dir, ext)
+        os.makedirs(os.path.join(ext_dir, "src"), exist_ok=True)
+        ext_xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            f'<extension xmlns="http://ns.adobe.com/air/extension/{air_ns}">\n'
+            f"  <id>{ext}</id>\n"
+            "  <versionNumber>1.0.0</versionNumber>\n"
+            "  <platforms>\n"
+            '    <platform name="default">\n'
+            "      <applicationDeployment/>\n"
+            "    </platform>\n"
+            "  </platforms>\n"
+            "</extension>\n"
+        )
+        with open(os.path.join(ext_dir, "extension.xml"), "w", encoding="utf-8") as f:
+            f.write(ext_xml)
+    for rel, content in CLEANROOM_STUBS.items():
+        dst = os.path.join(stubs_dir, rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        with open(dst, "w", encoding="utf-8") as f:
+            f.write(content)
+
+
+def ensure_keystore(cert_path: str) -> None:
+    if os.path.exists(cert_path):
+        return
+    keytool = os.path.join(ROOT, "tools/jdk17/bin/keytool")
+    if not os.path.exists(keytool):
+        keytool = shutil.which("keytool") or "keytool"
+    subprocess.run(
+        [
+            keytool, "-genkeypair", "-v",
+            "-keystore", cert_path,
+            "-storetype", "PKCS12",
+            "-storepass", "pocketfleet",
+            "-keypass", "pocketfleet",
+            "-alias", "pf64",
+            "-keyalg", "RSA",
+            "-keysize", "2048",
+            "-validity", "10000",
+            "-dname", "CN=PocketFleet64, OU=Community, O=OpenSource, C=US",
+        ],
+        check=True,
+    )
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Generate clean-room pure-AS3 ANE stubs for 64-bit AIR builds.")
+    ap.add_argument("--stubs-only", action="store_true", help="Only generate ANE stub sources (for Launcher build)")
+    ap.add_argument("--stubs-dir", default=os.path.join(ROOT, "build64", "ane_stubs"))
+    ap.add_argument("--air-ns", default="51.5")
+    args = ap.parse_args()
+
+    write_cleanroom_stubs(args.stubs_dir, air_ns=args.air_ns)
+    if args.stubs_only:
+        print(f"Generated clean-room ANE stubs -> {args.stubs_dir}")
+        return
+
+    build_dir = os.path.join(ROOT, "build64")
+    app_dir = os.path.join(build_dir, "app")
+    os.makedirs(app_dir, exist_ok=True)
+
+    src_swf = os.path.join(ROOT, "extracted/assets/pocketfleet.swf")
+    src_icons = os.path.join(ROOT, "extracted/assets/icons")
+    if os.path.exists(src_swf):
+        shutil.copy2(src_swf, os.path.join(app_dir, "pocketfleet.swf"))
+    if os.path.exists(src_icons):
+        icons_dst = os.path.join(app_dir, "icons")
+        if os.path.exists(icons_dst):
+            shutil.rmtree(icons_dst)
+        shutil.copytree(src_icons, icons_dst)
+
+    app_xml = f'''<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<application xmlns="http://ns.adobe.com/air/application/{args.air_ns}">
   <id>com.odcaf.pocketfleet64</id>
   <versionNumber>1.5.7</versionNumber>
   <versionLabel>1.5.7-arm64</versionLabel>
   <filename>Pocket Fleet</filename>
   <name>Pocket Fleet</name>
-  <copyright>Overdose Caffeine</copyright>
   <initialWindow>
     <content>pocketfleet.swf</content>
     <systemChrome>standard</systemChrome>
@@ -283,24 +434,12 @@ app_xml = '''<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
   </extensions>
 </application>
 '''
-with open(os.path.join(APP, "application.xml"), "w") as f:
-    f.write(app_xml)
+    with open(os.path.join(app_dir, "application.xml"), "w", encoding="utf-8") as f:
+        f.write(app_xml)
 
-# 5. Generate self-signed keystore (.p12) if not already created
-cert_path = os.path.join(BUILD, "debug_cert.p12")
-if not os.path.exists(cert_path):
-    keytool = os.path.join(ROOT, "tools/jdk17/bin/keytool")
-    subprocess.run([
-        keytool, "-genkeypair", "-v",
-        "-keystore", cert_path,
-        "-storetype", "PKCS12",
-        "-storepass", "pocketfleet",
-        "-keypass", "pocketfleet",
-        "-alias", "pf64",
-        "-keyalg", "RSA",
-        "-keysize", "2048",
-        "-validity", "10000",
-        "-dname", "CN=PocketFleet64, OU=Dev, O=Local, C=US"
-    ], check=True)
+    ensure_keystore(os.path.join(build_dir, "debug_cert.p12"))
+    print("Prepared clean-room build64/ successfully!")
 
-print("Prepared build64/ successfully!")
+
+if __name__ == "__main__":
+    main()

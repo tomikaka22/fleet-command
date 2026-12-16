@@ -10,6 +10,7 @@
 __pycache__/
 *.pyc
 build64/
+launcher/
 decompiled_anes/
 decompiled_as3/
 decompiled_pcode/

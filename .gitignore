@@ -34,6 +34,7 @@ build64/app/
 build64/anes/
 build64/ane_tmp/
 build64/ane_stubs/
+launcher/build/
 
 # OS / IDE noise
 .DS_Store

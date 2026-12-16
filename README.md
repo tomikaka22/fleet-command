@@ -1,8 +1,8 @@
-# Pocket Fleet 1.5.7 — Private Server Emulator & 64-bit Android Patcher
+# Pocket Fleet 1.5.7 — Private Server Emulator & 64-bit Material You Launcher
 
-A self-hosted, zero-dependency Python 3 server emulator, intelligent AI fleet engine, Material You (M3) Admin WebUI, and native 64-bit (`arm64-v8a`, Android 15+) repackaging toolkit to revive the classic 2012 mobile multiplayer space shooter **Pocket Fleet (v1.5.7)**.
+A self-hosted, zero-dependency Python 3 server emulator, objective-playing AI fleet engine, Material You (M3) Admin WebUI, and clean-room 64-bit (`arm64-v8a`, Android 15+) **Pocket Fleet Launcher** app to preserve and play the classic 2012 multiplayer space shooter **Pocket Fleet (v1.5.7)**.
 
-> **Legal Notice:** This repository contains **only original server code, deployment manifests, and clean binary patcher scripts**. No original APK, SWF, artwork, audio, or copyrighted assets from Pocket Fleet are included. You must supply your own legally obtained `pocket-fleet1-5-7.apk`.
+> **Legal & Non-Affiliation Notice:** This is an independent, non-commercial community preservation and interoperability project licensed under **GNU AGPL-3.0**. It is **not affiliated with, endorsed by, or connected to** Overdose Caffeine, Adobe, or HARMAN. This repository contains **zero** copyrighted APKs, SWFs, artwork, audio, or third-party SDK binaries. Users must supply their own legally obtained `pocket-fleet1-5-7.apk`.
 
 ---
 
@@ -20,8 +20,11 @@ A self-hosted, zero-dependency Python 3 server emulator, intelligent AI fleet en
   - **Addable & Editable Balance Presets (`data/presets.json`):** Ships with **Custom Balance** (`3x` ship HP, `1.25x` speed, `1.12x` turn & weapon damage, `13` bots, all unlocked) and **2012 Classic** (`1.0x` authentic 2012 stats, `8` bots, all unlocked). Create, edit, clone, or delete custom presets with live **Now → Preset** diff previews.
   - **36 Live-Tunable Knobs:** Ship stats, weapon damage/cadence/overheat, AI fleet size & skill, mega-cannon damage, respawn timers, asteroids, room player caps, and account/shop progression.
   - **Dynamic M3 Theming:** 4 color seeds + Light/Dark mode, responsive desktop nav rail & mobile bottom navigation bar, optional `PF_ADMIN_TOKEN` bearer auth.
-- **Native 64-bit Android Patcher (`build64/`):**
-  - Re-packages the 2012 32-bit AIR app onto a modern 64-bit `arm64-v8a` AIR runtime with pure-AS3 ANE stubs, configurable frame rate (`120 FPS` default), server URL redirection, shop/carousel fixes, enter-match countdown removal, and background audio suspend.
+- **Material You (M3) 64-bit Mobile Launcher (`launcher/`):**
+  - Clean-room 64-bit (`arm64-v8a`, Android 15+) Android launcher app built with 4 Material You dynamic color themes matching the Admin WebUI—contains **zero** Pocket Fleet assets.
+  - Users pick their own `pocket-fleet1-5-7.apk` once on their phone, enter any server URL (with live `/health` ping), toggle `120 FPS` / `60 FPS` / `2012 Archival` and match countdown skip, and launch directly in-app with on-device SWF patching.
+- **Native 64-bit Standalone APK Patcher (`build64/`):**
+  - Optional PC build pipeline using 100% clean-room pure-AS3 ANE stubs (`prepare_stubs.py`) and `patch_swf_url.py` if you prefer baking a standalone single-server APK.
 
 ---
 
@@ -120,22 +123,31 @@ python3 server/pf_server.py
 
 ---
 
-## Building the 64-bit Android APK (`build64/`)
+## Mobile Client — Material You 64-bit Launcher (`launcher/`)
 
-To point Pocket Fleet 1.5.7 at your server and run natively on modern 64-bit-only Android devices (Android 14/15/16+):
+Mobile users don't need a PC or APK rebuilds to switch servers or tweak FPS:
 
-1. Place your legally obtained `pocket-fleet1-5-7.apk` in the repository root and extract its assets into `extracted/`.
-2. Ensure JDK 17, Android SDK, and Adobe AIR SDK are present under `tools/` (or run `./build64/fetch_airsdk_and_build_apk.sh` after preparing stubs).
-3. Rebuild the patched 64-bit APK pointed at your server's LAN IP or domain:
+1. **Build the clean-room 64-bit Launcher APK** (or download it from your GitHub Releases — it contains **zero** Pocket Fleet game files):
+   ```bash
+   ./launcher/build_launcher.sh
+   ```
+   Outputs `PocketFleetLauncher-arm64.apk` (`arm64-v8a`, Android 15 `targetSdkVersion=35`).
+2. **On your Android phone:**
+   - Install `PocketFleetLauncher-arm64.apk`.
+   - Tap **Select `pocket-fleet1-5-7.apk`** and pick your own legally obtained original APK (extracted & cached locally on-device once — nothing is uploaded).
+   - Enter your server address (e.g. `http://192.168.1.50:8480`), tap **Ping** to verify connectivity, choose **120 / 60 / 23 FPS** or **2012 Archival Mode**, and tap **LAUNCH POCKET FLEET**.
+
+### Optional: Standalone Single-Server APK (`build64/`)
+
+If you prefer building a standalone patched APK pointed at a fixed server URL:
+
+1. Extract your legally obtained `pocket-fleet1-5-7.apk` into `extracted/` and run `python3 build64/prepare_stubs.py` (clean-room pure-AS3 stubs; zero decompilation needed).
+2. Rebuild for your server's IP or domain:
    ```bash
    ./build64/rebuild_apk.sh 192.168.1.50 8480
    ```
-   Optional environment variables:
-   - `PF_FPS=120` (default `120`; set `60` for classic frame pacing).
-   - Pass `--archival` to `build64/patch_swf_url.py` to preserve the original 9-second enter-match countdown.
-4. For local USB testing with `adb reverse`:
+3. For local USB testing with `adb reverse`:
    ```bash
-   ./build64/rebuild_apk.sh 127.0.0.1 8480
    ./start_adb_test.sh
    ```
 
@@ -166,11 +178,15 @@ python3 -m unittest discover -s tests -v
 │   ├── admin_ui.py               # Self-contained Material You (M3) Admin WebUI
 │   ├── Containerfile             # Standalone server-context Containerfile
 │   └── quadlet/                  # Quadlet unit mirror
-├── build64/                      # 64-bit Android SWF patcher & AIR packaging scripts
+├── launcher/                     # Clean-room 64-bit Material You (M3) Android Launcher app
+│   ├── src/                      # Pure-AS3 M3 UI, on-device ZIP reader & SWF binary patcher
+│   ├── generate_icons.py         # Original Material You vector-style PNG icon generator
+│   └── build_launcher.sh         # Reproducible 64-bit arm64-v8a Launcher APK build script
+├── build64/                      # Standalone 64-bit APK patcher & clean-room ANE stub generator
 ├── tests/                        # Automated unit & integration test suite
 └── .github/workflows/ci.yml      # CI tests + OCI container build & GHCR publish workflow
 ```
 
 ## License
 
-[MIT](LICENSE)
+[GNU AGPL-3.0](LICENSE)
