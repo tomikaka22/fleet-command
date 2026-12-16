@@ -1496,11 +1496,22 @@ class PocketFleetHTTPServer:
 
         if path == "/health":
             running = self.manager.get_running_servers()
+            human_pilots = 0
+            active_bots = 0
+            for ms in running:
+                srv = ms.game_server
+                if srv:
+                    for r in srv.rooms.values():
+                        human_pilots += len(r.players)
+                        if r.ai:
+                            active_bots += len(r.ai.bots)
             return self._json_ok({
                 "status": "ok",
                 "version": __version__,
                 "running_servers": len(running),
                 "total_servers": len(self.manager.servers),
+                "human_pilots": human_pilots,
+                "active_bots": active_bots,
                 "servers": {s.server_id: {"port": s.port, "running": s.running} for s in self.manager.servers.values()},
             })
 
